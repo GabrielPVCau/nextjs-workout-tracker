@@ -13,10 +13,7 @@ import { EditExerciseDialog } from "./EditExerciseDialog"
 import { SwapDialog } from "./SwapDialog"
 import { Pencil } from "lucide-react"
 
-// Minimal inline Input component to avoid another file creation if not needed, 
-// strictly we should use shadcn input but standard html input with tailwind is faster for now 
-// if I want to save steps. Check task... I should probably create components/ui/input.tsx for consistency.
-// I will just use standard input with className for speed in this file.
+// Standard HTML input used for simplicity and performance in this specific card context
 
 interface ExerciseCardProps {
     workoutId: string

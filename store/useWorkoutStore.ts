@@ -1,6 +1,19 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { Exercise, WorkoutSession, Log } from '@/types';
+
+/**
+ * Central State Management (Zustand)
+ * 
+ * Architecture: Local-First
+ * - Persist Middleware: Automatically syncs state with Browser LocalStorage.
+ * - No Backend: Privacy-focused and zero-latency.
+ * 
+ * Key Features:
+ * - exerciseDatabase: Mapped by ID for O(1) lookups during edits/rendering.
+ * - logs: Linear array of history.
+ * - Actions: Encapsulate all state mutations (CRUD).
+ */
 import { INITIAL_WORKOUTS, EXERCISE_DATABASE } from '@/constants/initial-data';
 
 interface WorkoutState {
@@ -45,6 +58,18 @@ export const useWorkoutStore = create<WorkoutState>()(
                 }));
             },
 
+            /**
+             * Swaps an exercise in a specific slot.
+             * 
+             * Logic for Orthopedic Safety:
+             * - We don't just "replace" the ID. We must ensure the new exercise is VALID for this slot.
+             * - The 'availableExerciseIds' list in the slot acts as a whitelist.
+             * - This prevents the user from accidentally swapping a safe exercise for a dangerous one.
+             * 
+             * @param workoutId - The ID of the workout plan (e.g., 'upper_a')
+             * @param slotId - The specific slot ID (e.g., 'ua_1')
+             * @param newExerciseId - The ID of the exercise to switch to.
+             */
             swapExercise: (workoutId, slotId, newExerciseId) => {
                 set((state) => {
                     const newPlans = state.workoutPlans.map((plan) => {

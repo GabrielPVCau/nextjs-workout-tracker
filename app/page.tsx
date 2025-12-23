@@ -1,5 +1,20 @@
 "use client"
 
+/**
+ * Main Application Dashboard
+ * 
+ * Logic:
+ * 1. Entry point for the user.
+ * 2. Implements a Mode Selection pattern ('Menu' -> 'Workout' | 'Stretching').
+ * 3. Fetches data from Zustand store (Local-First).
+ * 4. Renders the vertical list of workouts.
+ * 
+ * Key Components:
+ * - Mode Selection: Simple conditional rendering based on `mode` state.
+ * - Reset Data: Critical for Local-First apps to allow users to restore initial state.
+ * - Vertical Layout: Chosen for better mobile/desktop readability of linear workout progression.
+ */
+
 import { useWorkoutStore } from "@/store/useWorkoutStore"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
