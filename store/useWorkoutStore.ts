@@ -13,6 +13,7 @@ interface WorkoutState {
     setHasHydrated: (state: boolean) => void;
     resetToDefaults: () => void;
     swapExercise: (workoutId: string, slotId: string, newExerciseId: string) => void;
+    updateExercise: (id: string, data: Partial<Exercise>) => void;
     logSet: (log: Log) => void;
     deleteLog: (logId: string) => void;
 }
@@ -33,6 +34,15 @@ export const useWorkoutStore = create<WorkoutState>()(
                     workoutPlans: INITIAL_WORKOUTS,
                     logs: []
                 });
+            },
+
+            updateExercise: (id, data) => {
+                set((state) => ({
+                    exerciseDatabase: {
+                        ...state.exerciseDatabase,
+                        [id]: { ...state.exerciseDatabase[id], ...data }
+                    }
+                }));
             },
 
             swapExercise: (workoutId, slotId, newExerciseId) => {

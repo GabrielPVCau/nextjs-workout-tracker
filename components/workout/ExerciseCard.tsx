@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input" // Need to Create standard Input? 
 import { Badge } from "@/components/ui/badge"
 import { ArrowRightLeft, Check, Plus, Trash2 } from "lucide-react"
 import { SafetyCallout } from "./SafetyCallout"
+import { EditExerciseDialog } from "./EditExerciseDialog"
 import { SwapDialog } from "./SwapDialog"
+import { Pencil } from "lucide-react"
 
 // Minimal inline Input component to avoid another file creation if not needed, 
 // strictly we should use shadcn input but standard html input with tailwind is faster for now 
@@ -24,6 +26,7 @@ interface ExerciseCardProps {
 export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
     const { exerciseDatabase, logs, logSet, deleteLog } = useWorkoutStore()
     const [isSwapOpen, setSwapOpen] = useState(false)
+    const [isEditOpen, setEditOpen] = useState(false)
 
     // Logger State
     const [weight, setWeight] = useState("")
@@ -70,9 +73,14 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
                         </div>
                         <CardTitle className="text-xl lg:text-2xl">{exercise.name}</CardTitle>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => setSwapOpen(true)} title="Swap Exercise">
-                        <ArrowRightLeft className="h-4 w-4" />
-                    </Button>
+                    <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)} title="Edit Text">
+                            <Pencil className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => setSwapOpen(true)} title="Swap Exercise">
+                            <ArrowRightLeft className="h-4 w-4" />
+                        </Button>
+                    </div>
                 </div>
 
                 {/* Justification - Only show if exists */}
@@ -180,6 +188,12 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
                 slotId={slot.slotId}
                 currentExerciseId={slot.primaryExerciseId}
                 availableIds={slot.availableExerciseIds}
+            />
+
+            <EditExerciseDialog
+                open={isEditOpen}
+                onOpenChange={setEditOpen}
+                exerciseId={exercise.id}
             />
         </Card>
     )
