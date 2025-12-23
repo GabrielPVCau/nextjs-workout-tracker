@@ -154,6 +154,7 @@ export const useWorkoutStore = create<WorkoutState>()(
 
                 const slot = plan.exercises.find(s => s.slotId === slotId);
                 if (!slot) return;
+                if (!activeWorkout.sets[slotId]) return; // Guard against undefined
 
                 // Update the set template
                 const updatedSets = { ...activeWorkout.sets };
@@ -184,6 +185,7 @@ export const useWorkoutStore = create<WorkoutState>()(
             uncompleteSet: (slotId, setNumber) => {
                 const { activeWorkout, logs } = get();
                 if (!activeWorkout) return;
+                if (!activeWorkout.sets[slotId]) return; // Guard against undefined
 
                 // Update the set template
                 const updatedSets = { ...activeWorkout.sets };
@@ -215,6 +217,7 @@ export const useWorkoutStore = create<WorkoutState>()(
             updateSetValues: (slotId, setNumber, weight, reps) => {
                 const { activeWorkout } = get();
                 if (!activeWorkout) return;
+                if (!activeWorkout.sets[slotId]) return; // Guard against undefined
 
                 const updatedSets = { ...activeWorkout.sets };
                 updatedSets[slotId] = updatedSets[slotId].map(s =>

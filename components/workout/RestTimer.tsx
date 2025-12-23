@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Play, Pause, RotateCcw, X, Plus, Minus } from "lucide-react"
 import { useWorkoutStore } from "@/store/useWorkoutStore"
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden"
 
 interface RestTimerProps {
     isOpen: boolean
@@ -92,6 +93,9 @@ export function RestTimer({ isOpen, onClose, initialSeconds, onTimerComplete }: 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-sm p-0 overflow-hidden">
+                <VisuallyHidden.Root>
+                    <DialogTitle>Timer de Descanso</DialogTitle>
+                </VisuallyHidden.Root>
                 <div className="flex flex-col items-center p-6 space-y-6">
                     {/* Header */}
                     <div className="flex w-full justify-between items-center">
