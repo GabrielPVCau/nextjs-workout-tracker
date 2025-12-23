@@ -454,8 +454,69 @@ export const EXERCISE_DATABASE: Record<string, Exercise> = {
         safety_notes: "",
         options: [],
         video_url: ""
-    }
+    },
     // --- LOWER B END ---
+
+    // --- STRETCHING ---
+    "stretch_chin_tucks": {
+        id: "stretch_chin_tucks",
+        name: "Chin Tucks (Reset Cervical)",
+        justification: "Reset Cervical.",
+        instructions: "Olhe fixo p/ horizonte. Recue o queixo horizontalmente (gaveta fechando). Crie uma 'papada' forçada. O topo da cabeça cresce p/ teto.",
+        safety_notes: "Olhar para baixo (queixo no peito) ou inclinar a cabeça para trás.",
+        options: [],
+        video_url: ""
+    },
+    "stretch_chin_tucks_lying": { id: "stretch_chin_tucks_lying", name: "Chin Tucks (Deitado/Supino)", instructions: "Faça deitado no chão.", safety_notes: "", options: [], video_url: "", justification: "" },
+    "stretch_chin_tucks_wall": { id: "stretch_chin_tucks_wall", name: "Chin Tucks (Contra a Parede)", instructions: "Encoste a cabeça na parede.", safety_notes: "", options: [], video_url: "", justification: "" },
+    "stretch_chin_tucks_car": { id: "stretch_chin_tucks_car", name: "Chin Tucks (No Carro)", instructions: "Use o encosto do banco.", safety_notes: "", options: [], video_url: "", justification: "" },
+
+    "stretch_sciatic": {
+        id: "stretch_sciatic",
+        name: "Sciatic Sliders (Fio Dental Neural)",
+        justification: "Fio Dental Neural.",
+        instructions: "Gangorra Sincronizada: Chute o pé p/ frente ENQUANTO olha p/ teto. Dobre o joelho ENQUANTO olha p/ chão. Fluido, sem trancos.",
+        safety_notes: "Tensioner: Esticar perna e baixar cabeça ao mesmo tempo (Irrita a escoliose!).",
+        options: [],
+        video_url: ""
+    },
+    "stretch_sciatic_supine": { id: "stretch_sciatic_supine", name: "Sciatic Sliders (Deitado)", instructions: "Perna para cima, movimento de tornozelo/pescoço.", safety_notes: "", options: [], video_url: "", justification: "" },
+    "stretch_sciatic_slump": { id: "stretch_sciatic_slump", name: "Slump Slider (Na beirada da cama)", instructions: "Sentado na beira da cama.", safety_notes: "", options: [], video_url: "", justification: "" },
+
+    "stretch_ywt": {
+        id: "stretch_ywt",
+        name: "Y-W-T Raises",
+        justification: "Foco no 'W': Esmague uma noz no meio das costas.",
+        instructions: "Deitado de bruços. Puxe cotovelos p/ costelas ('W'). Empurre os ombros p/ longe das orelhas (p/ baixo).",
+        safety_notes: "Encolher os ombros p/ as orelhas (tenciona trapézio superior).",
+        options: [],
+        video_url: ""
+    },
+    "stretch_blackburns": { id: "stretch_blackburns", name: "Blackburns", instructions: "Rotação de ombros deitado.", safety_notes: "", options: [], video_url: "", justification: "" },
+
+    "stretch_glute_bridge": {
+        id: "stretch_glute_bridge",
+        name: "Glute Bridge (Ponte)",
+        justification: "Acordar Glúteo.",
+        instructions: "Suba até alinhar quadril/joelho. Cutuque a bunda (tem que estar dura). Empurre o chão com calcanhares e force levemente os joelhos p/ fora.",
+        safety_notes: "Arquear a lombar (barriga p/ cima) ou deixar os joelhos caírem p/ dentro.",
+        options: [],
+        video_url: ""
+    },
+    "stretch_cook_hip_lift": { id: "stretch_cook_hip_lift", name: "Cook Hip Lift (Abraçando joelho)", instructions: "Abraçe um joelho e suba com a outra perna.", safety_notes: "", options: [], video_url: "", justification: "" },
+    "stretch_single_bridge": { id: "stretch_single_bridge", name: "Ponte Unilateral", instructions: "Apenas uma perna no chão.", safety_notes: "", options: [], video_url: "", justification: "" },
+    "stretch_frog_pump": { id: "stretch_frog_pump", name: "Frog Pump", instructions: "Pés juntos (sola com sola), joelhos abertos.", safety_notes: "", options: [], video_url: "", justification: "" },
+
+    "stretch_bird_dog": {
+        id: "stretch_bird_dog",
+        name: "Bird-Dog (Perdigueiro)",
+        justification: "Estabilidade.",
+        instructions: "Mão em punho, chute o calcanhar p/ longe. Respiração: Enquanto segura, solte o ar c/ força pelos dentes ('Tss Tss') p/ travar o abdômen.",
+        safety_notes: "Girar o quadril (derrubar a taça imaginária) ou prender a respiração.",
+        options: [],
+        video_url: ""
+    },
+    "stretch_plank_tap": { id: "stretch_plank_tap", name: "Prancha c/ Toque no Ombro", instructions: "Prancha alta, toque a mão no ombro oposto sem girar.", safety_notes: "", options: [], video_url: "", justification: "" }
 };
 
 export const INITIAL_WORKOUTS: WorkoutSession[] = [
@@ -665,6 +726,58 @@ export const INITIAL_WORKOUTS: WorkoutSession[] = [
                 targetSets: 3,
                 targetReps: "15-20",
                 targetRir: "0-2"
+            }
+        ]
+    },
+    {
+        id: "stretching",
+        name: "ALONGAMENTO / MOBILIDADE",
+        description: "Rotina Diária (Pré-Treino ou Em Casa)",
+        exercises: [
+            {
+                slotId: "str_1",
+                title: "1. Chin Tucks (Reset Cervical)",
+                primaryExerciseId: "stretch_chin_tucks",
+                availableExerciseIds: ["stretch_chin_tucks", "stretch_chin_tucks_lying", "stretch_chin_tucks_wall", "stretch_chin_tucks_car"],
+                targetSets: 3,
+                targetReps: "10",
+                notes: "Pré-Treino: 1x 10 | Em Casa: 3x 10 (a cada 2h)"
+            },
+            {
+                slotId: "str_2",
+                title: "2. Sciatic Sliders (Fio Dental Neural)",
+                primaryExerciseId: "stretch_sciatic",
+                availableExerciseIds: ["stretch_sciatic", "stretch_sciatic_supine", "stretch_sciatic_slump"],
+                targetSets: 2,
+                targetReps: "15",
+                notes: "Pré: 1x 10-12 (Suave) | Casa: 2x 15 (Manhã/Noite)"
+            },
+            {
+                slotId: "str_3",
+                title: "3. Y-W-T Raises (Foco no 'W')",
+                primaryExerciseId: "stretch_ywt",
+                availableExerciseIds: ["stretch_ywt", "face_pulls", "band_pull_aparts", "stretch_blackburns"],
+                targetSets: 3,
+                targetReps: "15",
+                notes: "Pré: 2x 15 | Casa: 3x 15"
+            },
+            {
+                slotId: "str_4",
+                title: "4. Glute Bridge (Acordar Glúteo)",
+                primaryExerciseId: "stretch_glute_bridge",
+                availableExerciseIds: ["stretch_glute_bridge", "stretch_cook_hip_lift", "stretch_single_bridge", "stretch_frog_pump"],
+                targetSets: 3,
+                targetReps: "10s",
+                notes: "Pré: 2x 10s (Iso) | Casa: 3x 10s (Iso)"
+            },
+            {
+                slotId: "str_5",
+                title: "5. Bird-Dog (Estabilidade)",
+                primaryExerciseId: "stretch_bird_dog",
+                availableExerciseIds: ["stretch_bird_dog", "dead_bug", "stretch_plank_tap"],
+                targetSets: 3,
+                targetReps: "6-8",
+                notes: "Pré: 2x 5/lado | Casa: 3x 6-8/lado"
             }
         ]
     }
