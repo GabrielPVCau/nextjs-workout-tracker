@@ -20,12 +20,72 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { Dumbbell } from "lucide-react"
+import { Dumbbell, Home as HomeIcon, Building2 } from "lucide-react"
+
+// Stretching exercises data
+const stretchingExercises = [
+  {
+    exercise: "1. Chin Tucks",
+    subtitle: "(Reset Cervical)",
+    alternatives: "• Deitado (Supino)\n• Contra a parede\n• No carro (encosto)",
+    seriesReps: {
+      preTreino: "1x 10 reps",
+      emCasa: "3x 10 reps (a cada 2h)"
+    },
+    wrongWay: "Olhar para baixo (queixo no peito) ou inclinar a cabeça para trás.",
+    rightWay: "Olhe fixo p/ horizonte. Recue o queixo horizontalmente (gaveta fechando). Crie uma \"papada\" forçada. O topo da cabeça cresce p/ teto."
+  },
+  {
+    exercise: "2. Sciatic Sliders",
+    subtitle: "(Fio Dental Neural)",
+    alternatives: "• Deitado (Perna p/ cima)\n• Slump Slider (Na beirada da cama)",
+    seriesReps: {
+      preTreino: "1x 10-12 (Suave)",
+      emCasa: "2x 15 (Manhã/Noite)"
+    },
+    wrongWay: "Tensioner: Esticar perna e baixar cabeça ao mesmo tempo (Irrita a escoliose!).",
+    rightWay: "Gangorra Sincronizada: Chute o pé p/ frente ENQUANTO olha p/ teto. Dobre o joelho ENQUANTO olha p/ chão. Fluido, sem trancos."
+  },
+  {
+    exercise: "3. Y-W-T Raises",
+    subtitle: "(Foco no \"W\")",
+    alternatives: "• Face Pulls (Melhor opção na academia)\n• Band Pull-Aparts\n• Blackburns",
+    seriesReps: {
+      preTreino: "2x 15 reps",
+      emCasa: "3x 15 reps"
+    },
+    wrongWay: "Encolher os ombros p/ as orelhas (tenciona trapézio superior).",
+    rightWay: "Deitado de bruços. Puxe cotovelos p/ costelas (\"W\"). Esmague uma noz no meio das costas e empurre os ombros p/ longe das orelhas (p/ baixo)."
+  },
+  {
+    exercise: "4. Glute Bridge",
+    subtitle: "(Acordar Glúteo)",
+    alternatives: "• Cook Hip Lift (Abraça um joelho)\n• Ponte Unilateral\n• Frog Pump",
+    seriesReps: {
+      preTreino: "2x 10s (Iso)",
+      emCasa: "3x 10s (Iso)"
+    },
+    wrongWay: "Arquear a lombar (barriga p/ cima) ou deixar os joelhos caírem p/ dentro.",
+    rightWay: "Suba até alinhar quadril/joelho. Cutuque a bunda (tem que estar dura). Empurre o chão com calcanhares e force levemente os joelhos p/ fora."
+  },
+  {
+    exercise: "5. Bird-Dog",
+    subtitle: "(Estabilidade)",
+    alternatives: "• Dead Bug (Deitado)\n• Prancha c/ toque no ombro (Avançado)",
+    seriesReps: {
+      preTreino: "2x 5 cada lado",
+      emCasa: "3x 6-8 cada lado"
+    },
+    wrongWay: "Girar o quadril (derrubar a taça imaginária) ou prender a respiração.",
+    rightWay: "Mão em punho, chute o calcanhar p/ longe. Respiração: Enquanto segura, solte o ar c/ força pelos dentes (\"Tss Tss\") p/ travar o abdômen."
+  }
+]
 
 export default function Home() {
   const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase } = useWorkoutStore()
   const [mounted, setMounted] = useState(false)
-  const [mode, setMode] = useState<'menu' | 'workout' | 'stretching'>('menu')
+  const [mode, setMode] = useState<'menu' | 'workout' | 'stretching' | 'stretching-location'>('menu')
+  const [stretchingLocation, setStretchingLocation] = useState<'casa' | 'academia' | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -72,7 +132,7 @@ export default function Home() {
 
             <Card
               className="hover:border-green-500 cursor-pointer transition-all hover:shadow-lg group"
-              onClick={() => setMode('stretching')}
+              onClick={() => setMode('stretching-location')}
             >
               <CardHeader className="flex flex-row items-center gap-4 py-8">
                 <div className="h-12 w-12 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform">
@@ -85,6 +145,140 @@ export default function Home() {
               </CardHeader>
             </Card>
           </div>
+        </div>
+      </main>
+    )
+  }
+
+  // STRETCHING LOCATION SELECTION VIEW
+  if (mode === 'stretching-location') {
+    return (
+      <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950">
+        <div className="mx-auto max-w-6xl space-y-8">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" onClick={() => { setMode('menu'); setStretchingLocation(null); }}>
+              ← Voltar
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Alongamento / Mobilidade
+              </h1>
+              <p className="text-slate-500 dark:text-slate-400">
+                Onde você vai fazer?
+              </p>
+            </div>
+          </div>
+
+          {/* Location Selection */}
+          {!stretchingLocation && (
+            <div className="grid gap-4 md:grid-cols-2 max-w-2xl mx-auto">
+              <Card
+                className="hover:border-green-500 cursor-pointer transition-all hover:shadow-lg group"
+                onClick={() => setStretchingLocation('casa')}
+              >
+                <CardHeader className="flex flex-row items-center gap-4 py-8">
+                  <div className="h-12 w-12 rounded-full bg-orange-100 dark:bg-orange-900/50 flex items-center justify-center text-orange-600 dark:text-orange-400 group-hover:scale-110 transition-transform">
+                    <HomeIcon className="h-6 w-6" />
+                  </div>
+                  <div className="text-left">
+                    <CardTitle>Em Casa</CardTitle>
+                    <CardDescription>Rotina para fazer em casa</CardDescription>
+                  </div>
+                </CardHeader>
+              </Card>
+
+              <Card
+                className="hover:border-green-500 cursor-pointer transition-all hover:shadow-lg group"
+                onClick={() => setStretchingLocation('academia')}
+              >
+                <CardHeader className="flex flex-row items-center gap-4 py-8">
+                  <div className="h-12 w-12 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+                    <Building2 className="h-6 w-6" />
+                  </div>
+                  <div className="text-left">
+                    <CardTitle>Academia</CardTitle>
+                    <CardDescription>Rotina pré-treino na academia</CardDescription>
+                  </div>
+                </CardHeader>
+              </Card>
+            </div>
+          )}
+
+          {/* Stretching Table */}
+          {stretchingLocation && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {stretchingLocation === 'casa' ? '🏠 Rotina Em Casa' : '🏋️ Rotina Pré-Treino (Academia)'}
+                </h2>
+                <Button variant="outline" size="sm" onClick={() => setStretchingLocation(null)}>
+                  Trocar local
+                </Button>
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-slate-100 dark:bg-slate-800">
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        Exercício
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        Opções (Se não puder fazer o principal)
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        Séries & Reps (O Ajuste de Ouro)
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        <span className="text-red-600 dark:text-red-400">Como NUNCA fazer (O Erro)</span>
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        <span className="text-green-600 dark:text-green-400">Como FAZER (Técnica SOTA)</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stretchingExercises.map((exercise, index) => (
+                      <tr
+                        key={index}
+                        className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-850'} hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
+                      >
+                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                          <div className="font-bold text-slate-900 dark:text-white">{exercise.exercise}</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400 italic">{exercise.subtitle}</div>
+                        </td>
+                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top whitespace-pre-line text-slate-600 dark:text-slate-300">
+                          {exercise.alternatives}
+                        </td>
+                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                          <div className="space-y-1">
+                            <div>
+                              <span className="font-semibold text-blue-600 dark:text-blue-400">
+                                {stretchingLocation === 'academia' ? 'Pré-Treino:' : 'Em Casa:'}
+                              </span>
+                              <span className="ml-1 text-slate-700 dark:text-slate-300">
+                                {stretchingLocation === 'academia' ? exercise.seriesReps.preTreino : exercise.seriesReps.emCasa}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                          <div className="text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded">
+                            {exercise.wrongWay}
+                          </div>
+                        </td>
+                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                          <div className="text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-2 rounded">
+                            {exercise.rightWay}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       </main>
     )
