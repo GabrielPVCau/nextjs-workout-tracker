@@ -9,32 +9,92 @@ import { Dumbbell } from "lucide-react"
 
 export default function Home() {
   const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase } = useWorkoutStore()
-  // Hydration fix for Persist middleware to avoid mismatch
   const [mounted, setMounted] = useState(false)
+  const [mode, setMode] = useState<'menu' | 'workout' | 'stretching'>('menu')
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  if (!mounted || !hasHydrated) return <div className="p-8">Loading workouts...</div>
+  if (!mounted || !hasHydrated) return <div className="p-8">Loading...</div>
 
+  // Filter plans based on mode
+  const visiblePlans = workoutPlans.filter(plan => {
+    if (mode === 'workout') return plan.id !== 'stretching'
+    if (mode === 'stretching') return plan.id === 'stretching'
+    return false
+  })
+
+  // MENU VIEW
+  if (mode === 'menu') {
+    return (
+      <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950 flex flex-col items-center justify-center">
+        <div className="max-w-md w-full space-y-8 text-center">
+          <div className="space-y-2">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Ortopedia & Treino
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400">
+              O que vamos fazer hoje?
+            </p>
+          </div>
+
+          <div className="grid gap-4">
+            <Card
+              className="hover:border-primary cursor-pointer transition-all hover:shadow-lg group"
+              onClick={() => setMode('workout')}
+            >
+              <CardHeader className="flex flex-row items-center gap-4 py-8">
+                <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+                  <Dumbbell className="h-6 w-6" />
+                </div>
+                <div className="text-left">
+                  <CardTitle>Treino de Hipertrofia</CardTitle>
+                  <CardDescription>Rotina A/B Ortodédica</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
+
+            <Card
+              className="hover:border-green-500 cursor-pointer transition-all hover:shadow-lg group"
+              onClick={() => setMode('stretching')}
+            >
+              <CardHeader className="flex flex-row items-center gap-4 py-8">
+                <div className="h-12 w-12 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform">
+                  <div className="h-6 w-6">🧘</div>
+                </div>
+                <div className="text-left">
+                  <CardTitle>Alongamento / Mobilidade</CardTitle>
+                  <CardDescription>Alívio de dor e correções</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  // LIST VIEW (Workout or Stretching)
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950">
       <div className="mx-auto max-w-4xl space-y-8">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Orthopedic Workout Tracker
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400">
-            Safety-first training adapted for Scoliosis & Double Crush.
-          </p>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={() => setMode('menu')}>
+            ← Voltar
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {mode === 'workout' ? 'Treinos' : 'Mobilidade'}
+            </h1>
+          </div>
         </div>
 
         <div className="space-y-8 pb-20">
-          {workoutPlans.map((plan, index) => (
+          {visiblePlans.map((plan, index) => (
             <div key={plan.id} className="space-y-2">
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide pl-1">
-                Dia {index + 1} - {plan.name} <span className="text-muted-foreground font-normal normal-case">({plan.description})</span>
+                {plan.name} <span className="text-muted-foreground font-normal normal-case">({plan.description})</span>
               </h3>
               <Card className="transition-all hover:shadow-md border-slate-200 dark:border-slate-800">
                 <CardContent className="pt-6">
@@ -56,7 +116,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <Button asChild className="w-full" size="lg">
-                    <Link href={`/workout/${plan.id}`}>Iniciar Treino</Link>
+                    <Link href={`/workout/${plan.id}`}>Iniciar {mode === 'workout' ? 'Treino' : 'Rotina'}</Link>
                   </Button>
                 </CardContent>
               </Card>
