@@ -1,20 +1,43 @@
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
-import { AlertTriangle } from "lucide-react"
+"use client"
+
+import { useState } from "react"
+import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface SafetyCalloutProps {
     text: string
+    defaultOpen?: boolean
 }
 
-export function SafetyCallout({ text }: SafetyCalloutProps) {
+export function SafetyCallout({ text, defaultOpen = false }: SafetyCalloutProps) {
+    const [isOpen, setIsOpen] = useState(defaultOpen)
+
     if (!text) return null
 
     return (
-        <Alert variant="destructive" className="border-red-200 bg-red-50 text-red-900 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-200">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Como NÃO fazer</AlertTitle>
-            <AlertDescription className="font-medium">
-                {text}
-            </AlertDescription>
-        </Alert>
+        <div className="safety-panel">
+            <button
+                type="button"
+                className="safety-panel-trigger"
+                onClick={() => setIsOpen(!isOpen)}
+            >
+                <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+                <span className="flex-1 text-left">
+                    {isOpen ? "Ocultar alertas" : "⚠️ Ver alertas de segurança"}
+                </span>
+                {isOpen ? (
+                    <ChevronUp className="h-4 w-4" />
+                ) : (
+                    <ChevronDown className="h-4 w-4" />
+                )}
+            </button>
+
+            {isOpen && (
+                <div className="safety-panel-content animate-slide-down">
+                    <p className="font-semibold mb-1">Como NÃO fazer:</p>
+                    <p>{text}</p>
+                </div>
+            )}
+        </div>
     )
 }
