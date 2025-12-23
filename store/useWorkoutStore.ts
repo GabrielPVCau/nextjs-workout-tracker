@@ -276,8 +276,11 @@ export const useWorkoutStore = create<WorkoutState>()(
                 const lastSessionDate = new Date(exerciseLogs[0].date).toDateString();
                 const today = new Date().toDateString();
 
-                // Find the previous session (not today)
+                // Strategy: 
+                // 1. Try to get logs from a previous day (not today) - ideal for comparison
+                // 2. If no previous day exists, use the most recent session (even if today) as reference
                 let targetDate = lastSessionDate;
+
                 if (lastSessionDate === today) {
                     // Find the most recent session before today
                     const previousLog = exerciseLogs.find(l =>
@@ -286,7 +289,9 @@ export const useWorkoutStore = create<WorkoutState>()(
                     if (previousLog) {
                         targetDate = new Date(previousLog.date).toDateString();
                     } else {
-                        return []; // No previous history
+                        // No previous day history - use most recent logs as reference
+                        // This helps users see their recent sets even on first workout
+                        targetDate = lastSessionDate;
                     }
                 }
 
