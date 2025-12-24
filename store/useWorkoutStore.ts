@@ -52,6 +52,10 @@ interface WorkoutState {
     getLastWorkoutDate: (exerciseId: string) => number | null;
     getWorkoutDates: () => Date[];
     getLogsByDate: (date: Date) => Log[];
+
+    // Data import/export
+    getLogs: () => Log[];
+    importLogs: (logs: Log[], merge?: boolean) => void;
 }
 
 export const useWorkoutStore = create<WorkoutState>()(
@@ -335,6 +339,20 @@ export const useWorkoutStore = create<WorkoutState>()(
                 const { logs } = get();
                 const targetDateStr = date.toDateString();
                 return logs.filter(l => new Date(l.date).toDateString() === targetDateStr);
+            },
+
+            // Get all logs for export
+            getLogs: () => {
+                return get().logs;
+            },
+
+            // Import logs from backup
+            importLogs: (newLogs, merge = false) => {
+                set((state) => ({
+                    logs: merge
+                        ? [...state.logs, ...newLogs.filter(nl => !state.logs.some(l => l.id === nl.id))]
+                        : newLogs,
+                }));
             },
         }),
         {
