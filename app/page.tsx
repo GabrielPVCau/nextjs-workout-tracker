@@ -19,8 +19,8 @@ import { useWorkoutStore } from "@/store/useWorkoutStore"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { useEffect, useState } from "react"
-import { Dumbbell, Home as HomeIcon, Building2, Calendar } from "lucide-react"
+import { useEffect, useState, useMemo } from "react"
+import { Dumbbell, Home as HomeIcon, Building2, Calendar, Sparkles } from "lucide-react"
 
 // Stretching exercises data
 const stretchingExercises = [
@@ -85,8 +85,32 @@ const stretchingExercises = [
   }
 ]
 
+// Workout rotation order for suggestions
+const SCOLIOSIS_WORKOUT_ORDER = ['upper_a', 'lower_a', 'upper_b', 'lower_b']
+const STANDARD_WORKOUT_ORDER = ['std_upper_a', 'std_lower_a', 'std_upper_b', 'std_lower_b']
+
+// Get next suggested workout based on the last completed workout
+function getNextSuggestedWorkout(logs: { workoutId: string, date: number }[], workoutOrder: string[]): string | null {
+  if (logs.length === 0) {
+    return workoutOrder[0]
+  }
+
+  const relevantLogs = logs
+    .filter(l => workoutOrder.includes(l.workoutId))
+    .sort((a, b) => b.date - a.date)
+
+  if (relevantLogs.length === 0) {
+    return workoutOrder[0]
+  }
+
+  const lastWorkoutId = relevantLogs[0].workoutId
+  const lastIndex = workoutOrder.indexOf(lastWorkoutId)
+  const nextIndex = (lastIndex + 1) % workoutOrder.length
+  return workoutOrder[nextIndex]
+}
+
 export default function Home() {
-  const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase } = useWorkoutStore()
+  const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase, logs } = useWorkoutStore()
   const [mounted, setMounted] = useState(false)
   const [mode, setMode] = useState<'menu' | 'workout' | 'workout-standard' | 'stretching' | 'stretching-location'>('menu')
   const [stretchingLocation, setStretchingLocation] = useState<'casa' | 'academia' | null>(null)
@@ -94,6 +118,15 @@ export default function Home() {
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Calculate suggested workouts
+  const suggestedScoliosisWorkout = useMemo(() => {
+    return getNextSuggestedWorkout(logs, SCOLIOSIS_WORKOUT_ORDER)
+  }, [logs])
+
+  const suggestedStandardWorkout = useMemo(() => {
+    return getNextSuggestedWorkout(logs, STANDARD_WORKOUT_ORDER)
+  }, [logs])
 
   if (!mounted || !hasHydrated) return <div className="p-8">Loading...</div>
 
@@ -110,6 +143,13 @@ export default function Home() {
     if (mode === 'stretching') return plan.id === 'stretching'
     return false
   })
+
+  // Get the suggested workout ID for current mode
+  const suggestedWorkoutId = mode === 'workout'
+    ? suggestedScoliosisWorkout
+    : mode === 'workout-standard'
+      ? suggestedStandardWorkout
+      : null
 
   // MENU VIEW
   if (mode === 'menu') {
@@ -360,37 +400,54 @@ export default function Home() {
         </div>
 
         <div className="space-y-8 pb-20">
-          {visiblePlans.map((plan, index) => (
-            <div key={plan.id} className="space-y-2">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide pl-1">
-                {plan.name} <span className="text-muted-foreground font-normal normal-case">({plan.description})</span>
-              </h3>
-              <Card className="transition-all hover:shadow-md border-slate-200 dark:border-slate-800">
-                <CardContent className="pt-6">
-                  <ul className="mb-6 space-y-3 text-sm text-slate-600 dark:text-slate-300">
-                    {plan.exercises.map((ex, i) => (
-                      <li key={ex.slotId} className="flex items-start gap-3 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900/50">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400 mt-0.5">
-                          {i + 1}
-                        </span>
-                        <div className="flex flex-col">
-                          <span className="font-medium leading-tight">
-                            {exerciseDatabase[ex.primaryExerciseId]?.name ?? ex.title}
+          {visiblePlans.map((plan, index) => {
+            const isSuggested = plan.id === suggestedWorkoutId
+
+            return (
+              <div key={plan.id} className="space-y-2">
+                <div className="flex items-center gap-2 pl-1">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+                    {plan.name} <span className="text-muted-foreground font-normal normal-case">({plan.description})</span>
+                  </h3>
+                  {isSuggested && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/30 animate-pulse">
+                      <Sparkles className="h-3 w-3" />
+                      Sugerido
+                    </span>
+                  )}
+                </div>
+                <Card className={`transition-all hover:shadow-md ${isSuggested
+                    ? 'ring-2 ring-primary ring-offset-2 border-primary/50 shadow-lg'
+                    : 'border-slate-200 dark:border-slate-800'
+                  }`}>
+                  <CardContent className="pt-6">
+                    <ul className="mb-6 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                      {plan.exercises.map((ex, i) => (
+                        <li key={ex.slotId} className="flex items-start gap-3 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900/50">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400 mt-0.5">
+                            {i + 1}
                           </span>
-                          <span className="text-xs text-muted-foreground">
-                            {ex.title}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button asChild className="w-full" size="lg">
-                    <Link href={`/workout/${plan.id}`}>Iniciar {(mode === 'workout' || mode === 'workout-standard') ? 'Treino' : 'Rotina'}</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-          ))}
+                          <div className="flex flex-col">
+                            <span className="font-medium leading-tight">
+                              {exerciseDatabase[ex.primaryExerciseId]?.name ?? ex.title}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              {ex.title}
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button asChild className={`w-full ${isSuggested ? 'bg-primary hover:bg-primary/90' : ''}`} size="lg">
+                      <Link href={`/workout/${plan.id}`}>
+                        {isSuggested ? '✨ ' : ''}Iniciar {(mode === 'workout' || mode === 'workout-standard') ? 'Treino' : 'Rotina'}
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            )
+          })}
         </div>
 
         <div className="mt-12 border-t pt-8 text-center pb-8">
