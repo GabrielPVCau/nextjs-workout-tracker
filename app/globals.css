@@ -4,7 +4,8 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    /* === BASE COLORS === */
+    --background: 0 0% 98%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -23,15 +24,42 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
+
+    /* === WORKOUT CATEGORY COLORS (Strong/Hevy style) === */
+    --upper: 217 91% 60%;
+    --upper-soft: 217 91% 95%;
+    --lower: 142 71% 45%;
+    --lower-soft: 142 71% 92%;
+    --stretch: 270 67% 58%;
+    --stretch-soft: 270 67% 94%;
+
+    /* === FEEDBACK COLORS === */
+    --success: 142 76% 36%;
+    --success-soft: 142 76% 92%;
+    --success-foreground: 0 0% 100%;
+    --warning: 45 93% 47%;
+    --warning-soft: 45 93% 92%;
+
+    /* === LOG TABLE COLORS === */
+    --log-header: 220 14% 96%;
+    --log-row: 0 0% 100%;
+    --log-row-alt: 220 14% 98%;
+    --log-complete: 142 76% 94%;
+    --log-border: 220 13% 91%;
+
+    /* === SET INDICATOR === */
+    --set-pending: 220 14% 80%;
+    --set-active: 217 91% 60%;
+    --set-complete: 142 76% 36%;
   }
- 
+
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 224 71% 8%;
     --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
+    --popover: 224 71% 8%;
     --popover-foreground: 210 40% 98%;
     --primary: 217.2 91.2% 59.8%;
     --primary-foreground: 222.2 47.4% 11.2%;
@@ -46,14 +74,255 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 224.3 76.3% 48%;
+
+    /* === WORKOUT CATEGORY COLORS (Dark Mode) === */
+    --upper: 217 91% 65%;
+    --upper-soft: 217 91% 15%;
+    --lower: 142 71% 50%;
+    --lower-soft: 142 71% 12%;
+    --stretch: 270 67% 65%;
+    --stretch-soft: 270 67% 15%;
+
+    /* === FEEDBACK COLORS (Dark Mode) === */
+    --success: 142 76% 45%;
+    --success-soft: 142 76% 15%;
+    --success-foreground: 0 0% 100%;
+    --warning: 45 93% 55%;
+    --warning-soft: 45 93% 15%;
+
+    /* === LOG TABLE COLORS (Dark Mode) === */
+    --log-header: 224 71% 12%;
+    --log-row: 224 71% 8%;
+    --log-row-alt: 224 71% 10%;
+    --log-complete: 142 76% 12%;
+    --log-border: 217.2 32.6% 20%;
+
+    /* === SET INDICATOR (Dark Mode) === */
+    --set-pending: 217 20% 35%;
+    --set-active: 217 91% 55%;
+    --set-complete: 142 76% 45%;
   }
 }
- 
+
 @layer base {
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
+}
+
+/* === STRONG/HEVY STYLE COMPONENTS === */
+
+@layer components {
+
+  /* Log Table Styles */
+  .log-table {
+    @apply w-full rounded-lg overflow-hidden border border-[hsl(var(--log-border))];
+  }
+
+  .log-table-header {
+    @apply grid grid-cols-5 gap-1 px-3 py-2 text-xs font-semibold uppercase tracking-wider;
+    background: hsl(var(--log-header));
+    color: hsl(var(--muted-foreground));
+  }
+
+  .log-table-row {
+    @apply grid grid-cols-5 gap-1 px-3 py-2.5 items-center border-t border-[hsl(var(--log-border))] transition-colors;
+    background: hsl(var(--log-row));
+  }
+
+  .log-table-row:nth-child(even) {
+    background: hsl(var(--log-row-alt));
+  }
+
+  .log-table-row.completed {
+    background: hsl(var(--log-complete));
+  }
+
+  /* Set Input Styles */
+  .set-input {
+    @apply w-full h-9 px-2 rounded-md border text-center text-sm font-medium transition-all;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+    @apply placeholder:text-muted-foreground/50;
+  }
+
+  .set-input::-webkit-inner-spin-button,
+  .set-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Checkbox Complete (Strong style) */
+  .set-checkbox {
+    @apply w-7 h-7 rounded-md border-2 flex items-center justify-center cursor-pointer transition-all;
+    @apply hover:border-primary;
+  }
+
+  .set-checkbox.checked {
+    @apply border-[hsl(var(--set-complete))] bg-[hsl(var(--set-complete))];
+  }
+
+  /* Previous Set Reference */
+  .previous-set {
+    @apply text-xs text-muted-foreground font-mono;
+  }
+
+  /* Exercise Number Badge */
+  .exercise-number {
+    @apply w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold;
+    background: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+  }
+
+  .exercise-number.upper {
+    background: hsl(var(--upper-soft));
+    color: hsl(var(--upper));
+  }
+
+  .exercise-number.lower {
+    background: hsl(var(--lower-soft));
+    color: hsl(var(--lower));
+  }
+
+  .exercise-number.stretch {
+    background: hsl(var(--stretch-soft));
+    color: hsl(var(--stretch));
+  }
+
+  /* Collapsible Safety Panel */
+  .safety-panel {
+    @apply rounded-lg overflow-hidden transition-all duration-200;
+  }
+
+  .safety-panel-trigger {
+    @apply w-full flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg cursor-pointer transition-colors;
+    @apply text-amber-700 bg-amber-50 hover:bg-amber-100;
+    @apply dark:text-amber-300 dark:bg-amber-950/50 dark:hover:bg-amber-900/50;
+  }
+
+  .safety-panel-content {
+    @apply px-3 py-3 text-sm;
+    @apply bg-red-50 text-red-800 border-l-4 border-red-400;
+    @apply dark:bg-red-950/50 dark:text-red-200 dark:border-red-600;
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    @apply h-1 w-full rounded-full overflow-hidden;
+    background: hsl(var(--muted));
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full transition-all duration-300;
+    background: hsl(var(--success));
+  }
+
+  /* Rest Timer Modal */
+  .timer-display {
+    @apply text-6xl font-bold tabular-nums;
+  }
+
+  .timer-ring {
+    @apply stroke-[8px] fill-none transition-all;
+    stroke-linecap: round;
+  }
+
+  /* Tab Bar (Strong style) */
+  .tab-bar {
+    @apply flex gap-1 p-1 rounded-lg;
+    background: hsl(var(--muted));
+  }
+
+  .tab-item {
+    @apply flex-1 px-4 py-2 text-sm font-medium rounded-md transition-all cursor-pointer text-center;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .tab-item:hover {
+    color: hsl(var(--foreground));
+  }
+
+  .tab-item.active {
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    @apply shadow-sm;
+  }
+
+  /* Workout Card (Compact) */
+  .workout-card {
+    @apply rounded-xl border bg-card p-4 transition-all cursor-pointer;
+    @apply hover:shadow-md hover:border-primary/50;
+  }
+
+  .workout-card.last-completed {
+    @apply ring-2 ring-primary ring-offset-2;
+  }
+
+  /* FAB (Floating Action Button) */
+  .fab {
+    @apply fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg flex items-center justify-center;
+    @apply transition-transform hover:scale-105 active:scale-95;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  /* Quick Stats */
+  .stat-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+    background: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+  }
+}
+
+/* === ANIMATIONS === */
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+
+  to {
+    opacity: 1;
+    max-height: 200px;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 1;
+    max-height: 200px;
+  }
+
+  to {
+    opacity: 0;
+    max-height: 0;
+  }
+}
+
+@keyframes pulse-success {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.2s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.2s ease-out forwards;
+}
+
+.animate-pulse-success {
+  animation: pulse-success 0.3s ease-out;
 }
