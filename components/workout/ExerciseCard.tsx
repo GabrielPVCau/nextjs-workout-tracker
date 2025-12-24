@@ -32,23 +32,25 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
     const exercise = exerciseDatabase[slot.primaryExerciseId]
 
     // Get ALL previous logs for this exercise (sorted by date, most recent first)
-    // This includes logs from any day, to show the most recent values in "Anterior"
-    const allPreviousLogs = logs
+    const allLogs = logs
         .filter(l =>
             l.exerciseId === exercise?.id &&
             l.workoutId === workoutId
         )
         .sort((a, b) => b.date - a.date) // Most recent first
 
-    // Get the most recent session's logs (group by date)
-    const lastSessionDate = allPreviousLogs.length > 0
-        ? new Date(allPreviousLogs[0].date).toDateString()
-        : null
+    // Get unique logs per setNumber (only the most recent one for each set)
+    // This creates a map: setNumber -> most recent log for that set
+    const latestLogPerSet = new Map<number, typeof allLogs[0]>()
+    for (const log of allLogs) {
+        if (!latestLogPerSet.has(log.setNumber)) {
+            latestLogPerSet.set(log.setNumber, log)
+        }
+    }
 
-    const lastSessionLogs = lastSessionDate
-        ? allPreviousLogs.filter(l => new Date(l.date).toDateString() === lastSessionDate)
-            .sort((a, b) => a.setNumber - b.setNumber)
-        : []
+    // Convert to array sorted by setNumber for display in "Anterior"
+    const lastSessionLogs = Array.from(latestLogPerSet.values())
+        .sort((a, b) => a.setNumber - b.setNumber)
 
     // Initialize sets based on targetSets - ALWAYS start empty
     const targetSets = slot.targetSets || 3
@@ -160,7 +162,8 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
                     {/* Set Rows */}
                     <div className="divide-y">
                         {sets.map((set, i) => {
-                            const previousSet = lastSessionLogs[i]
+                            const setNumber = i + 1
+                            const previousSet = latestLogPerSet.get(setNumber)
                             const isSaved = set.saved
 
                             return (
