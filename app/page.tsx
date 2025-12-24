@@ -1,240 +1,368 @@
 "use client"
 
 /**
- * Main Application Dashboard - Strong/Hevy Style
+ * Main Application Dashboard
  * 
- * Follows Jakob's Law: Users expect workout apps to behave like Strong, Hevy, FitNotes.
- * - Tab-based navigation (Treinos | Alongamento)
- * - Compact workout cards with exercise preview
- * - Direct start button without extra menu layer
+ * Logic:
+ * 1. Entry point for the user.
+ * 2. Implements a Mode Selection pattern ('Menu' -> 'Workout' | 'Stretching').
+ * 3. Fetches data from Zustand store (Local-First).
+ * 4. Renders the vertical list of workouts.
+ * 
+ * Key Components:
+ * - Mode Selection: Simple conditional rendering based on `mode` state.
+ * - Reset Data: Critical for Local-First apps to allow users to restore initial state.
+ * - Vertical Layout: Chosen for better mobile/desktop readability of linear workout progression.
  */
 
 import { useWorkoutStore } from "@/store/useWorkoutStore"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { Dumbbell, Sparkles, RotateCcw, ChevronRight, Calendar, Target } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Dumbbell, Home as HomeIcon, Building2 } from "lucide-react"
 
-type TabType = 'workout' | 'stretching'
+// Stretching exercises data
+const stretchingExercises = [
+  {
+    exercise: "1. Chin Tucks",
+    subtitle: "(Reset Cervical)",
+    alternatives: "• Deitado (Supino)\n• Contra a parede\n• No carro (encosto)",
+    seriesReps: {
+      preTreino: "1x 10 reps",
+      emCasa: "3x 10 reps (a cada 2h)"
+    },
+    wrongWay: "Olhar para baixo (queixo no peito) ou inclinar a cabeça para trás.",
+    rightWay: "Olhe fixo p/ horizonte. Recue o queixo horizontalmente (gaveta fechando). Crie uma \"papada\" forçada. O topo da cabeça cresce p/ teto."
+  },
+  {
+    exercise: "2. Sciatic Sliders",
+    subtitle: "(Fio Dental Neural)",
+    alternatives: "• Deitado (Perna p/ cima)\n• Slump Slider (Na beirada da cama)",
+    seriesReps: {
+      preTreino: "1x 10-12 (Suave)",
+      emCasa: "2x 15 (Manhã/Noite)"
+    },
+    wrongWay: "Tensioner: Esticar perna e baixar cabeça ao mesmo tempo (Irrita a escoliose!).",
+    rightWay: "Gangorra Sincronizada: Chute o pé p/ frente ENQUANTO olha p/ teto. Dobre o joelho ENQUANTO olha p/ chão. Fluido, sem trancos."
+  },
+  {
+    exercise: "3. Y-W-T Raises",
+    exerciseAcademia: "3. Face Pulls",
+    subtitle: "(Foco no \"W\")",
+    subtitleAcademia: "(Retração Escapular)",
+    alternatives: "• Face Pulls (Melhor opção na academia)\n• Band Pull-Aparts\n• Blackburns",
+    alternativesAcademia: "• Y-W-T Raises (Sem equipamento)\n• Band Pull-Aparts\n• Blackburns",
+    seriesReps: {
+      preTreino: "2x 15 reps",
+      emCasa: "3x 15 reps"
+    },
+    wrongWay: "Encolher os ombros p/ as orelhas (tenciona trapézio superior).",
+    rightWay: "Deitado de bruços. Puxe cotovelos p/ costelas (\"W\"). Esmague uma noz no meio das costas e empurre os ombros p/ longe das orelhas (p/ baixo).",
+    rightWayAcademia: "Use a corda no cabo alto. Puxe p/ o rosto separando as mãos (rotação externa). Cotovelos altos. Esmague uma noz no meio das costas. Segure 1s no final."
+  },
+  {
+    exercise: "4. Glute Bridge",
+    subtitle: "(Acordar Glúteo)",
+    alternatives: "• Cook Hip Lift (Abraça um joelho)\n• Ponte Unilateral\n• Frog Pump",
+    seriesReps: {
+      preTreino: "2x 10s (Iso)",
+      emCasa: "3x 10s (Iso)"
+    },
+    wrongWay: "Arquear a lombar (barriga p/ cima) ou deixar os joelhos caírem p/ dentro.",
+    rightWay: "Suba até alinhar quadril/joelho. Cutuque a bunda (tem que estar dura). Empurre o chão com calcanhares e force levemente os joelhos p/ fora."
+  },
+  {
+    exercise: "5. Bird-Dog",
+    subtitle: "(Estabilidade)",
+    alternatives: "• Dead Bug (Deitado)\n• Prancha c/ toque no ombro (Avançado)",
+    seriesReps: {
+      preTreino: "2x 5 cada lado",
+      emCasa: "3x 6-8 cada lado"
+    },
+    wrongWay: "Girar o quadril (derrubar a taça imaginária) ou prender a respiração.",
+    rightWay: "Mão em punho, chute o calcanhar p/ longe. Respiração: Enquanto segura, solte o ar c/ força pelos dentes (\"Tss Tss\") p/ travar o abdômen."
+  }
+]
 
 export default function Home() {
-  const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase, logs } = useWorkoutStore()
+  const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase } = useWorkoutStore()
   const [mounted, setMounted] = useState(false)
-  const [activeTab, setActiveTab] = useState<TabType>('workout')
+  const [mode, setMode] = useState<'menu' | 'workout' | 'stretching' | 'stretching-location'>('menu')
+  const [stretchingLocation, setStretchingLocation] = useState<'casa' | 'academia' | null>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  if (!mounted || !hasHydrated) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-2">
-          <div className="animate-pulse">
-            <Dumbbell className="h-8 w-8 mx-auto text-primary" />
-          </div>
-          <p className="text-muted-foreground">Carregando...</p>
-        </div>
-      </div>
-    )
-  }
+  if (!mounted || !hasHydrated) return <div className="p-8">Loading...</div>
 
-  // Filter plans based on active tab
+  // Filter plans based on mode
   const visiblePlans = workoutPlans.filter(plan => {
-    if (activeTab === 'workout') return plan.id !== 'stretching'
-    if (activeTab === 'stretching') return plan.id === 'stretching'
+    if (mode === 'workout') return plan.id !== 'stretching'
+    if (mode === 'stretching') return plan.id === 'stretching'
     return false
   })
 
-  // Get last workout info
-  const getLastWorkoutInfo = (planId: string) => {
-    const planLogs = logs.filter(l => l.workoutId === planId)
-    if (planLogs.length === 0) return null
-
-    const lastLog = planLogs.sort((a, b) => b.date - a.date)[0]
-    const daysSince = Math.floor((Date.now() - lastLog.date) / (1000 * 60 * 60 * 24))
-
-    return {
-      date: new Date(lastLog.date).toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: 'short'
-      }),
-      daysSince,
-    }
-  }
-
-  // Determine workout type for coloring
-  const getWorkoutColor = (id: string) => {
-    if (id.includes('upper')) return 'upper'
-    if (id.includes('lower')) return 'lower'
-    if (id.includes('stretch')) return 'stretch'
-    return 'upper'
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-        <div className="mx-auto max-w-2xl px-4 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-xl font-bold tracking-tight">
-                Ortopedia & Treino
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                {new Date().toLocaleDateString('pt-BR', {
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long'
-                })}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-xs">
-                <Target className="w-3 h-3 mr-1" />
-                {logs.length} sets
-              </Badge>
-            </div>
+  // MENU VIEW
+  if (mode === 'menu') {
+    return (
+      <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950 flex flex-col items-center justify-center">
+        <div className="max-w-md w-full space-y-8 text-center">
+          <div className="space-y-2">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Ortopedia & Treino
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400">
+              O que vamos fazer hoje?
+            </p>
           </div>
 
-          {/* Tab Bar */}
-          <div className="tab-bar">
-            <button
-              className={cn("tab-item", activeTab === 'workout' && "active")}
-              onClick={() => setActiveTab('workout')}
+          <div className="grid gap-4">
+            <Card
+              className="hover:border-primary cursor-pointer transition-all hover:shadow-lg group"
+              onClick={() => setMode('workout')}
             >
-              <Dumbbell className="w-4 h-4 inline mr-1.5" />
-              Treinos
-            </button>
-            <button
-              className={cn("tab-item", activeTab === 'stretching' && "active")}
-              onClick={() => setActiveTab('stretching')}
+              <CardHeader className="flex flex-row items-center gap-4 py-8">
+                <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+                  <Dumbbell className="h-6 w-6" />
+                </div>
+                <div className="text-left">
+                  <CardTitle>Treino de Hipertrofia</CardTitle>
+                  <CardDescription>Rotina A/B Ortodédica</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
+
+            <Card
+              className="hover:border-green-500 cursor-pointer transition-all hover:shadow-lg group"
+              onClick={() => setMode('stretching-location')}
             >
-              <Sparkles className="w-4 h-4 inline mr-1.5" />
-              Mobilidade
-            </button>
+              <CardHeader className="flex flex-row items-center gap-4 py-8">
+                <div className="h-12 w-12 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-green-600 dark:text-green-400 group-hover:scale-110 transition-transform">
+                  <div className="h-6 w-6">🧘</div>
+                </div>
+                <div className="text-left">
+                  <CardTitle>Alongamento / Mobilidade</CardTitle>
+                  <CardDescription>Alívio de dor e correções</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
           </div>
         </div>
-      </header>
+      </main>
+    )
+  }
 
-      {/* Content */}
-      <main className="mx-auto max-w-2xl p-4 space-y-3 pb-20">
-        {visiblePlans.map((plan) => {
-          const lastWorkout = getLastWorkoutInfo(plan.id)
-          const workoutColor = getWorkoutColor(plan.id)
+  // STRETCHING LOCATION SELECTION VIEW
+  if (mode === 'stretching-location') {
+    return (
+      <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950">
+        <div className="mx-auto max-w-6xl space-y-8">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" onClick={() => { setMode('menu'); setStretchingLocation(null); }}>
+              ← Voltar
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Alongamento / Mobilidade
+              </h1>
+              <p className="text-slate-500 dark:text-slate-400">
+                Onde você vai fazer?
+              </p>
+            </div>
+          </div>
 
-          return (
-            <Link
-              key={plan.id}
-              href={`/workout/${plan.id}`}
-              className="block"
-            >
-              <Card className="workout-card group">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-4">
-                    {/* Icon */}
-                    <div className={cn(
-                      "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105",
-                      workoutColor === 'upper' && "bg-[hsl(var(--upper-soft))]",
-                      workoutColor === 'lower' && "bg-[hsl(var(--lower-soft))]",
-                      workoutColor === 'stretch' && "bg-[hsl(var(--stretch-soft))]",
-                    )}>
-                      {workoutColor === 'stretch' ? (
-                        <span className="text-xl">🧘</span>
-                      ) : (
-                        <Dumbbell className={cn(
-                          "w-5 h-5",
-                          workoutColor === 'upper' && "text-[hsl(var(--upper))]",
-                          workoutColor === 'lower' && "text-[hsl(var(--lower))]",
-                        )} />
-                      )}
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold truncate">
-                        {plan.name.replace('WORKOUT ', '').replace(':', ' -')}
-                      </h3>
-                      <p className="text-sm text-muted-foreground truncate">
-                        {plan.description}
-                      </p>
-
-                      {/* Exercise Preview */}
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {plan.exercises.slice(0, 3).map((ex, i) => (
-                          <span
-                            key={ex.slotId}
-                            className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
-                          >
-                            {exerciseDatabase[ex.primaryExerciseId]?.name?.split(' ')[0] ?? 'Ex'}
-                          </span>
-                        ))}
-                        {plan.exercises.length > 3 && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                            +{plan.exercises.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Last Workout Badge & Arrow */}
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      {lastWorkout && (
-                        <div className="text-right hidden sm:block">
-                          <div className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            {lastWorkout.daysSince === 0
-                              ? "Hoje"
-                              : lastWorkout.daysSince === 1
-                                ? "Ontem"
-                                : `${lastWorkout.daysSince}d atrás`
-                            }
-                          </div>
-                        </div>
-                      )}
-                      <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                    </div>
+          {/* Location Selection */}
+          {!stretchingLocation && (
+            <div className="grid gap-4 md:grid-cols-2 max-w-2xl mx-auto">
+              <Card
+                className="hover:border-green-500 cursor-pointer transition-all hover:shadow-lg group"
+                onClick={() => setStretchingLocation('casa')}
+              >
+                <CardHeader className="flex flex-row items-center gap-4 py-8">
+                  <div className="h-12 w-12 rounded-full bg-orange-100 dark:bg-orange-900/50 flex items-center justify-center text-orange-600 dark:text-orange-400 group-hover:scale-110 transition-transform">
+                    <HomeIcon className="h-6 w-6" />
                   </div>
+                  <div className="text-left">
+                    <CardTitle>Em Casa</CardTitle>
+                    <CardDescription>Rotina para fazer em casa</CardDescription>
+                  </div>
+                </CardHeader>
+              </Card>
+
+              <Card
+                className="hover:border-green-500 cursor-pointer transition-all hover:shadow-lg group"
+                onClick={() => setStretchingLocation('academia')}
+              >
+                <CardHeader className="flex flex-row items-center gap-4 py-8">
+                  <div className="h-12 w-12 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+                    <Building2 className="h-6 w-6" />
+                  </div>
+                  <div className="text-left">
+                    <CardTitle>Academia</CardTitle>
+                    <CardDescription>Rotina pré-treino na academia</CardDescription>
+                  </div>
+                </CardHeader>
+              </Card>
+            </div>
+          )}
+
+          {/* Stretching Table */}
+          {stretchingLocation && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {stretchingLocation === 'casa' ? '🏠 Rotina Em Casa' : '🏋️ Rotina Pré-Treino (Academia)'}
+                </h2>
+                <Button variant="outline" size="sm" onClick={() => setStretchingLocation(null)}>
+                  Trocar local
+                </Button>
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-slate-100 dark:bg-slate-800">
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        Exercício
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        Opções (Se não puder fazer o principal)
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        Séries & Reps (O Ajuste de Ouro)
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        <span className="text-red-600 dark:text-red-400">Como NUNCA fazer (O Erro)</span>
+                      </th>
+                      <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                        <span className="text-green-600 dark:text-green-400">Como FAZER (Técnica SOTA)</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stretchingExercises.map((exercise, index) => {
+                      // Use academia-specific values if available
+                      const isAcademia = stretchingLocation === 'academia'
+                      const displayExercise = isAcademia && exercise.exerciseAcademia ? exercise.exerciseAcademia : exercise.exercise
+                      const displaySubtitle = isAcademia && exercise.subtitleAcademia ? exercise.subtitleAcademia : exercise.subtitle
+                      const displayAlternatives = isAcademia && exercise.alternativesAcademia ? exercise.alternativesAcademia : exercise.alternatives
+                      const displayRightWay = isAcademia && exercise.rightWayAcademia ? exercise.rightWayAcademia : exercise.rightWay
+
+                      return (
+                        <tr
+                          key={index}
+                          className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-850'} hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
+                        >
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="font-bold text-slate-900 dark:text-white">{displayExercise}</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400 italic">{displaySubtitle}</div>
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top whitespace-pre-line text-slate-600 dark:text-slate-300">
+                            {displayAlternatives}
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="space-y-1">
+                              <div>
+                                <span className="font-semibold text-blue-600 dark:text-blue-400">
+                                  {stretchingLocation === 'academia' ? 'Pré-Treino:' : 'Em Casa:'}
+                                </span>
+                                <span className="ml-1 text-slate-700 dark:text-slate-300">
+                                  {stretchingLocation === 'academia' ? exercise.seriesReps.preTreino : exercise.seriesReps.emCasa}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded">
+                              {exercise.wrongWay}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-2 rounded">
+                              {displayRightWay}
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    )
+  }
+
+  // LIST VIEW (Workout or Stretching)
+  return (
+    <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950">
+      <div className="mx-auto max-w-4xl space-y-8">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={() => setMode('menu')}>
+            ← Voltar
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {mode === 'workout' ? 'Treinos' : 'Mobilidade'}
+            </h1>
+          </div>
+        </div>
+
+        <div className="space-y-8 pb-20">
+          {visiblePlans.map((plan, index) => (
+            <div key={plan.id} className="space-y-2">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide pl-1">
+                {plan.name} <span className="text-muted-foreground font-normal normal-case">({plan.description})</span>
+              </h3>
+              <Card className="transition-all hover:shadow-md border-slate-200 dark:border-slate-800">
+                <CardContent className="pt-6">
+                  <ul className="mb-6 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                    {plan.exercises.map((ex, i) => (
+                      <li key={ex.slotId} className="flex items-start gap-3 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-900/50">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400 mt-0.5">
+                          {i + 1}
+                        </span>
+                        <div className="flex flex-col">
+                          <span className="font-medium leading-tight">
+                            {exerciseDatabase[ex.primaryExerciseId]?.name ?? ex.title}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {ex.title}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button asChild className="w-full" size="lg">
+                    <Link href={`/workout/${plan.id}`}>Iniciar {mode === 'workout' ? 'Treino' : 'Rotina'}</Link>
+                  </Button>
                 </CardContent>
               </Card>
-            </Link>
-          )
-        })}
+            </div>
+          ))}
+        </div>
 
-        {/* Empty State for Stretching */}
-        {activeTab === 'stretching' && visiblePlans.length === 0 && (
-          <div className="text-center py-12">
-            <Sparkles className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">Nenhuma rotina de mobilidade encontrada.</p>
-          </div>
-        )}
-      </main>
-
-      {/* Footer with Reset */}
-      <footer className="fixed bottom-0 left-0 right-0 border-t bg-background/95 backdrop-blur p-4">
-        <div className="mx-auto max-w-2xl flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">
-            Dados salvos localmente no navegador
-          </p>
+        <div className="mt-12 border-t pt-8 text-center pb-8">
           <Button
-            variant="ghost"
-            size="sm"
-            className="text-xs text-muted-foreground hover:text-destructive"
+            variant="destructive"
             onClick={() => {
-              if (confirm("Tem certeza? Isso apagará TODO o histórico e reverterá edições para o padrão original.")) {
+              if (confirm("Tem certeza? Isso apagará TODO o histórico e reverterá edições nos exercícios para o padrão original.")) {
                 resetToDefaults()
                 window.location.reload()
               }
             }}
           >
-            <RotateCcw className="w-3 h-3 mr-1" />
-            Resetar Dados
+            Resetar tudo para o padrão (Limpar Dados)
           </Button>
+          <p className="text-xs text-muted-foreground mt-2">
+            Isso apaga o histórico e as edições salvas no navegador.
+          </p>
         </div>
-      </footer>
-    </div>
+      </div>
+    </main>
   )
 }

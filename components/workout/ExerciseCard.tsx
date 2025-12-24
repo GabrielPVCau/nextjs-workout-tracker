@@ -1,215 +1,221 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState } from "react"
 import { useWorkoutStore } from "@/store/useWorkoutStore"
-import { WorkoutSlot } from "@/types"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Exercise, WorkoutSession } from "@/types"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { cn } from "@/lib/utils"
-import { ChevronDown, ChevronUp } from "lucide-react"
+import { ArrowRightLeft, Check, Plus, Trash2 } from "lucide-react"
 import { SafetyCallout } from "./SafetyCallout"
 import { EditExerciseDialog } from "./EditExerciseDialog"
 import { SwapDialog } from "./SwapDialog"
-import { ExerciseMenu } from "./ExerciseMenu"
-import { SetRow } from "./SetRow"
-import { RestTimer } from "./RestTimer"
+import { Pencil } from "lucide-react"
 
 interface ExerciseCardProps {
     workoutId: string
-    slot: WorkoutSlot
-    exerciseIndex: number
-    workoutType?: 'upper' | 'lower' | 'stretch'
+    slot: WorkoutSession['exercises'][0]
 }
 
-export function ExerciseCard({ workoutId, slot, exerciseIndex, workoutType = 'upper' }: ExerciseCardProps) {
-    const {
-        exerciseDatabase,
-        activeWorkout,
-        completeSet,
-        uncompleteSet,
-        updateSetValues,
-        getExerciseHistory,
-        restTimerConfig,
-    } = useWorkoutStore()
+interface SetData {
+    repsAtual: string
+    kgAtual: string
+    saved: boolean
+}
 
+export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
+    const { exerciseDatabase, logs, logSet, deleteLog } = useWorkoutStore()
     const [isSwapOpen, setSwapOpen] = useState(false)
     const [isEditOpen, setEditOpen] = useState(false)
-    const [showInstructions, setShowInstructions] = useState(false)
-    const [showRestTimer, setShowRestTimer] = useState(false)
 
     const exercise = exerciseDatabase[slot.primaryExerciseId]
-    if (!exercise) return <div className="p-4 text-red-500">Exercício não encontrado: {slot.primaryExerciseId}</div>
 
-    // Get sets from active workout
-    const sets = activeWorkout?.sets[slot.slotId] ?? []
-    const completedSets = sets.filter(s => s.completed).length
-    const totalSets = sets.length || slot.targetSets
+    // Get ALL previous logs for this exercise (sorted by date, most recent first)
+    const allLogs = logs
+        .filter(l =>
+            l.exerciseId === exercise?.id &&
+            l.workoutId === workoutId
+        )
+        .sort((a, b) => b.date - a.date) // Most recent first
 
-    // Get history from last workout
-    const history = useMemo(() =>
-        getExerciseHistory(exercise.id, workoutId),
-        [exercise.id, workoutId, getExerciseHistory]
-    )
-
-    const handleCompleteSet = (setNumber: number, weight: number, reps: number) => {
-        completeSet(slot.slotId, setNumber, weight, reps)
-
-        // Show rest timer if enabled
-        if (restTimerConfig.autoStart) {
-            setShowRestTimer(true)
+    // Get unique logs per setNumber (only the most recent one for each set)
+    // This creates a map: setNumber -> most recent log for that set
+    const latestLogPerSet = new Map<number, typeof allLogs[0]>()
+    for (const log of allLogs) {
+        if (!latestLogPerSet.has(log.setNumber)) {
+            latestLogPerSet.set(log.setNumber, log)
         }
     }
 
-    const handleUncompleteSet = (setNumber: number) => {
-        uncompleteSet(slot.slotId, setNumber)
+    // Convert to array sorted by setNumber for display in "Anterior"
+    const lastSessionLogs = Array.from(latestLogPerSet.values())
+        .sort((a, b) => a.setNumber - b.setNumber)
+
+    // Initialize sets based on targetSets - ALWAYS start empty
+    const targetSets = slot.targetSets || 3
+    const [sets, setSets] = useState<SetData[]>(() => {
+        return Array.from({ length: targetSets }, () => ({
+            repsAtual: "",
+            kgAtual: "",
+            saved: false
+        }))
+    })
+
+    if (!exercise) return <div className="p-4 text-red-500">Exercise not found: {slot.primaryExerciseId}</div>
+
+    const handleSaveSet = (setIndex: number) => {
+        const setData = sets[setIndex]
+        if (!setData.kgAtual || !setData.repsAtual) return
+
+        logSet({
+            id: crypto.randomUUID(),
+            date: Date.now(),
+            workoutId,
+            exerciseId: exercise.id,
+            setNumber: setIndex + 1,
+            weight: Number(setData.kgAtual),
+            reps: Number(setData.repsAtual),
+            rir: 0,
+        })
+
+        // Mark as saved
+        setSets(prev => prev.map((set, i) =>
+            i === setIndex ? { ...set, saved: true } : set
+        ))
     }
 
-    const handleValuesChange = (setNumber: number, weight?: number, reps?: number) => {
-        updateSetValues(slot.slotId, setNumber, weight, reps)
+    const updateSet = (setIndex: number, field: 'repsAtual' | 'kgAtual', value: string) => {
+        setSets(prev => prev.map((set, i) =>
+            i === setIndex ? { ...set, [field]: value, saved: false } : set
+        ))
     }
-
-    // Has available swaps?
-    const hasSwaps = slot.availableExerciseIds.length > 1
 
     return (
-        <>
-            <Card className="overflow-hidden">
-                <CardHeader className="pb-3">
-                    <div className="flex items-start gap-3">
-                        {/* Exercise Number Badge */}
-                        <div className={cn("exercise-number", workoutType)}>
-                            {exerciseIndex + 1}
+        <Card className="scroll-mt-4">
+            <CardHeader className="pb-3">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                        <div className="text-xs font-semibold text-primary uppercase tracking-wider">
+                            {slot.title}
                         </div>
-
-                        {/* Title and Meta */}
-                        <div className="flex-1 min-w-0">
-                            <h3 className="text-lg font-semibold leading-tight truncate">
-                                {exercise.name}
-                            </h3>
-                            <div className="flex items-center gap-2 mt-1">
-                                <span className="text-xs text-muted-foreground">
-                                    {slot.targetSets} × {slot.targetReps}
-                                </span>
-                                {slot.targetRir && (
-                                    <Badge variant="outline" className="text-[10px] h-4 px-1.5">
-                                        RIR {slot.targetRir}
-                                    </Badge>
-                                )}
-                                {completedSets > 0 && (
-                                    <Badge variant="secondary" className="text-[10px] h-4 px-1.5 bg-[hsl(var(--success-soft))] text-[hsl(var(--success))]">
-                                        {completedSets}/{totalSets} ✓
-                                    </Badge>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Menu */}
-                        <ExerciseMenu
-                            onEdit={() => setEditOpen(true)}
-                            onSwap={() => setSwapOpen(true)}
-                            onToggleInstructions={() => setShowInstructions(!showInstructions)}
-                            showInstructions={showInstructions}
-                            hasHistory={history.length > 0}
-                        />
+                        <CardTitle className="text-xl lg:text-2xl">{exercise.name}</CardTitle>
                     </div>
+                    <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)} title="Edit Text">
+                            <Pencil className="h-4 w-4 text-muted-foreground" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => setSwapOpen(true)} title="Swap Exercise">
+                            <ArrowRightLeft className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
 
-                    {/* Justification (collapsible with instructions) */}
-                    {showInstructions && exercise.justification && (
-                        <p className="text-sm text-muted-foreground italic bg-muted/50 p-3 rounded-md mt-3 border-l-4 border-primary/50 animate-slide-down">
-                            "{exercise.justification}"
+                {/* Justification - Only show if exists */}
+                {exercise.justification && (
+                    <p className="text-sm text-slate-600 dark:text-slate-400 italic bg-slate-100 dark:bg-slate-800 p-3 rounded-md mt-2 border-l-4 border-primary/50">
+                        "{exercise.justification}"
+                    </p>
+                )}
+            </CardHeader>
+
+            <CardContent className="space-y-6">
+
+                {/* Safety First */}
+                <SafetyCallout text={exercise.safety_notes} />
+
+                {/* Instructions */}
+                <div className="space-y-2">
+                    <h4 className="text-sm font-medium text-slate-900 dark:text-slate-100">Como fazer:</h4>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        {exercise.instructions}
+                    </p>
+                    {slot.notes && (
+                        <p className="text-sm font-medium text-amber-600 dark:text-amber-400 mt-1">
+                            Nota: {slot.notes}
                         </p>
                     )}
-                </CardHeader>
+                </div>
 
-                <CardContent className="space-y-4 pt-0">
-                    {/* Safety Callout (collapsible) */}
-                    <SafetyCallout text={exercise.safety_notes} />
+                {/* Options / Swaps List */}
+                {slot.availableExerciseIds.length > 1 && (
+                    <div className="rounded-md bg-slate-100 p-3 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        <span className="font-semibold text-slate-900 dark:text-slate-200">Opções: </span>
+                        {slot.availableExerciseIds
+                            .filter(id => id !== exercise.id)
+                            .map(id => exerciseDatabase[id]?.name)
+                            .join(", ")}
+                    </div>
+                )}
 
-                    {/* Instructions (collapsible) */}
-                    {showInstructions && (
-                        <div className="space-y-2 p-3 bg-muted/30 rounded-lg animate-slide-down">
-                            <h4 className="text-sm font-medium">Como fazer:</h4>
-                            <p className="text-sm text-muted-foreground leading-relaxed">
-                                {exercise.instructions}
-                            </p>
-                            {slot.notes && (
-                                <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
-                                    📝 {slot.notes}
-                                </p>
-                            )}
-                        </div>
-                    )}
+                {/* Logger - New Design */}
+                <div className="rounded-lg border bg-slate-50/50 dark:bg-slate-950/50">
+                    {/* Header */}
+                    <div className="grid grid-cols-5 gap-1 border-b p-2 text-[10px] font-medium text-muted-foreground text-center uppercase">
+                        <div>Set</div>
+                        <div>Reps Ant.</div>
+                        <div>Reps Atual</div>
+                        <div>KG Ant.</div>
+                        <div>KG Atual</div>
+                    </div>
 
-                    {/* Swap Options Hint */}
-                    {hasSwaps && !showInstructions && (
-                        <button
-                            type="button"
-                            onClick={() => setSwapOpen(true)}
-                            className="w-full text-left text-xs text-muted-foreground hover:text-foreground transition-colors p-2 rounded-md hover:bg-muted/50"
-                        >
-                            <span className="font-medium">Opções:</span>{" "}
-                            {slot.availableExerciseIds
-                                .filter(id => id !== exercise.id)
-                                .slice(0, 2)
-                                .map(id => exerciseDatabase[id]?.name)
-                                .join(", ")}
-                            {slot.availableExerciseIds.length > 3 && "..."}
-                        </button>
-                    )}
-
-                    {/* Log Table (Strong Style) */}
-                    <div className="log-table">
-                        {/* Header */}
-                        <div className="log-table-header">
-                            <div className="text-center">SET</div>
-                            <div className="text-center">ANTERIOR</div>
-                            <div className="text-center">KG</div>
-                            <div className="text-center">REPS</div>
-                            <div className="text-center">✓</div>
-                        </div>
-
-                        {/* Rows */}
-                        {(sets.length > 0 ? sets : Array.from({ length: slot.targetSets }, (_, i) => ({
-                            setNumber: i + 1,
-                            targetReps: slot.targetReps,
-                            completed: false,
-                            weight: undefined as number | undefined,
-                            reps: undefined as number | undefined,
-                        }))).map((set) => {
-                            const historySet = history.find(h => h.setNumber === set.setNumber)
+                    {/* Set Rows */}
+                    <div className="divide-y">
+                        {sets.map((set, i) => {
+                            const setNumber = i + 1
+                            const previousSet = latestLogPerSet.get(setNumber)
+                            const isSaved = set.saved
 
                             return (
-                                <SetRow
-                                    key={set.setNumber}
-                                    setNumber={set.setNumber}
-                                    previousWeight={historySet?.weight}
-                                    previousReps={historySet?.reps}
-                                    targetReps={slot.targetReps}
-                                    completed={set.completed}
-                                    weight={set.weight}
-                                    reps={set.reps}
-                                    onComplete={(weight, reps) => handleCompleteSet(set.setNumber, weight, reps)}
-                                    onUncomplete={() => handleUncompleteSet(set.setNumber)}
-                                    onValuesChange={(weight, reps) => handleValuesChange(set.setNumber, weight, reps)}
-                                />
+                                <div
+                                    key={i}
+                                    className={`grid grid-cols-5 gap-1 p-2 items-center text-center text-sm ${isSaved ? 'bg-green-50 dark:bg-green-900/20' : 'bg-white dark:bg-slate-900'}`}
+                                >
+                                    {/* Set Number */}
+                                    <div className="font-bold text-slate-500">{i + 1}</div>
+
+                                    {/* Reps Anterior (read-only) */}
+                                    <div className="text-slate-400 text-xs">
+                                        {previousSet?.reps ?? '-'}
+                                    </div>
+
+                                    {/* Reps Atual (editable) */}
+                                    <input
+                                        type="number"
+                                        placeholder={slot.targetReps || "reps"}
+                                        className="w-full rounded border p-1 text-center text-sm bg-white dark:bg-slate-800"
+                                        value={set.repsAtual}
+                                        onChange={e => updateSet(i, 'repsAtual', e.target.value)}
+                                        onBlur={() => set.repsAtual && set.kgAtual && handleSaveSet(i)}
+                                    />
+
+                                    {/* KG Anterior (read-only) */}
+                                    <div className="text-slate-400 text-xs">
+                                        {previousSet?.weight ?? '-'}
+                                    </div>
+
+                                    {/* KG Atual (editable) */}
+                                    <input
+                                        type="number"
+                                        placeholder="kg"
+                                        className="w-full rounded border p-1 text-center text-sm bg-white dark:bg-slate-800"
+                                        value={set.kgAtual}
+                                        onChange={e => updateSet(i, 'kgAtual', e.target.value)}
+                                        onBlur={() => set.repsAtual && set.kgAtual && handleSaveSet(i)}
+                                    />
+                                </div>
                             )
                         })}
                     </div>
+                </div>
 
+                <div className="flex justify-between text-xs text-muted-foreground px-1">
+                    <span>Meta: {slot.targetSets} sets x {slot.targetReps} reps</span>
+                    {slot.targetRir && <Badge variant="outline" className="text-[10px] h-5">RIR {slot.targetRir}</Badge>}
+                </div>
 
-                    {/* Target Reference */}
-                    <div className="flex justify-between text-xs text-muted-foreground px-1">
-                        <span>Meta: {slot.targetSets} sets × {slot.targetReps} reps</span>
-                        {history.length > 0 && (
-                            <span className="text-[hsl(var(--success))]">
-                                Última vez: {history[0]?.weight}kg
-                            </span>
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
+            </CardContent>
 
-            {/* Dialogs */}
             <SwapDialog
                 open={isSwapOpen}
                 onOpenChange={setSwapOpen}
@@ -224,11 +230,6 @@ export function ExerciseCard({ workoutId, slot, exerciseIndex, workoutType = 'up
                 onOpenChange={setEditOpen}
                 exerciseId={exercise.id}
             />
-
-            <RestTimer
-                isOpen={showRestTimer}
-                onClose={() => setShowRestTimer(false)}
-            />
-        </>
+        </Card>
     )
 }
