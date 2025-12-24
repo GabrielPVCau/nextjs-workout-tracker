@@ -88,7 +88,7 @@ const stretchingExercises = [
 export default function Home() {
   const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase } = useWorkoutStore()
   const [mounted, setMounted] = useState(false)
-  const [mode, setMode] = useState<'menu' | 'workout' | 'stretching' | 'stretching-location'>('menu')
+  const [mode, setMode] = useState<'menu' | 'workout' | 'workout-standard' | 'stretching' | 'stretching-location'>('menu')
   const [stretchingLocation, setStretchingLocation] = useState<'casa' | 'academia' | null>(null)
 
   useEffect(() => {
@@ -99,7 +99,14 @@ export default function Home() {
 
   // Filter plans based on mode
   const visiblePlans = workoutPlans.filter(plan => {
-    if (mode === 'workout') return plan.id !== 'stretching'
+    if (mode === 'workout') {
+      // Scoliosis workouts (original): upper_a, lower_a, upper_b, lower_b (not std_*)
+      return ['upper_a', 'lower_a', 'upper_b', 'lower_b'].includes(plan.id)
+    }
+    if (mode === 'workout-standard') {
+      // Standard hypertrophy workouts: std_upper_a, std_lower_a, etc.
+      return plan.id.startsWith('std_')
+    }
     if (mode === 'stretching') return plan.id === 'stretching'
     return false
   })
@@ -119,17 +126,34 @@ export default function Home() {
           </div>
 
           <div className="grid gap-4">
+            {/* Standard Hypertrophy - NEW */}
             <Card
               className="hover:border-primary cursor-pointer transition-all hover:shadow-lg group"
-              onClick={() => setMode('workout')}
+              onClick={() => setMode('workout-standard' as typeof mode)}
             >
               <CardHeader className="flex flex-row items-center gap-4 py-8">
                 <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
                   <Dumbbell className="h-6 w-6" />
                 </div>
                 <div className="text-left">
-                  <CardTitle>Treino de Hipertrofia</CardTitle>
-                  <CardDescription>Rotina A/B Ortodédica</CardDescription>
+                  <CardTitle>Treino Hipertrofia</CardTitle>
+                  <CardDescription>Rotina A/B Upper/Lower</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* Scoliosis-Specific (Renamed) */}
+            <Card
+              className="hover:border-amber-500 cursor-pointer transition-all hover:shadow-lg group"
+              onClick={() => setMode('workout' as typeof mode)}
+            >
+              <CardHeader className="flex flex-row items-center gap-4 py-8">
+                <div className="h-12 w-12 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
+                  <Dumbbell className="h-6 w-6" />
+                </div>
+                <div className="text-left">
+                  <CardTitle>Treino Hipertrofia (Escoliose)</CardTitle>
+                  <CardDescription>Rotina A/B Ortopédica</CardDescription>
                 </div>
               </CardHeader>
             </Card>
@@ -298,6 +322,12 @@ export default function Home() {
   }
 
   // LIST VIEW (Workout or Stretching)
+  const getListTitle = () => {
+    if (mode === 'workout') return 'Treinos (Escoliose)'
+    if (mode === 'workout-standard') return 'Treinos'
+    return 'Mobilidade'
+  }
+
   return (
     <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950">
       <div className="mx-auto max-w-4xl space-y-8">
@@ -307,7 +337,7 @@ export default function Home() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {mode === 'workout' ? 'Treinos' : 'Mobilidade'}
+              {getListTitle()}
             </h1>
           </div>
         </div>
@@ -338,7 +368,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <Button asChild className="w-full" size="lg">
-                    <Link href={`/workout/${plan.id}`}>Iniciar {mode === 'workout' ? 'Treino' : 'Rotina'}</Link>
+                    <Link href={`/workout/${plan.id}`}>Iniciar {(mode === 'workout' || mode === 'workout-standard') ? 'Treino' : 'Rotina'}</Link>
                   </Button>
                 </CardContent>
               </Card>
