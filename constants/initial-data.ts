@@ -457,6 +457,291 @@ export const EXERCISE_DATABASE: Record<string, Exercise> = {
     },
     // --- LOWER B END ---
 
+    // --- STANDARD HYPERTROPHY EXERCISES (No Scoliosis) ---
+    "std_incline_db_press": {
+        id: "std_incline_db_press",
+        name: "Incline Dumbbell Press (30º)",
+        instructions: "Deite no banco inclinado a 30 graus. Retraia as escápulas. Desça os pesos controladamente e empurre até o topo.",
+        safety_notes: "Não abra os cotovelos em T. Não deixe a cabeça sair do banco.",
+        options: [],
+        video_url: ""
+    },
+    "std_machine_chest_press": {
+        id: "std_machine_chest_press",
+        name: "Machine Chest Press",
+        instructions: "Ajuste o banco na altura do peito médio. Empurre controladamente.",
+        safety_notes: "Não tire as costas do banco.",
+        options: [],
+        video_url: ""
+    },
+    "std_smith_incline_press": {
+        id: "std_smith_incline_press",
+        name: "Smith Machine Incline Press",
+        instructions: "Banco a 30-45 graus. Barra na linha do queixo/clavícula.",
+        safety_notes: "Cuidado ao travar os cotovelos.",
+        options: [],
+        video_url: ""
+    },
+    "std_chest_supported_row": {
+        id: "std_chest_supported_row",
+        name: "Chest Supported Row (Remada Apoiada)",
+        instructions: "Apoie o peito no banco. Puxe a carga pensando em levar os cotovelos para o bolso de trás da calça. Esmague as escápulas no final.",
+        safety_notes: "Não use impulso da lombar para puxar. Não encolha os ombros.",
+        options: [],
+        video_url: ""
+    },
+    "std_one_arm_db_row": {
+        id: "std_one_arm_db_row",
+        name: "One Arm Dumbbell Row (Serrote)",
+        instructions: "Apoie mão e joelho no banco. Puxe o halter para a cintura.",
+        safety_notes: "Não gire o tronco.",
+        options: [],
+        video_url: ""
+    },
+    "std_cable_seated_row": {
+        id: "std_cable_seated_row",
+        name: "Cable Seated Row (Remada Sentada)",
+        instructions: "Sente com torso ereto, puxe a barra/pega até o abdômen.",
+        safety_notes: "Não balance o tronco.",
+        options: [],
+        video_url: ""
+    },
+    "std_cable_lateral_raise": {
+        id: "std_cable_lateral_raise",
+        name: "Cable Lateral Raise (Elevação Lateral Cabo)",
+        instructions: "Cabo na altura do joelho. Puxe para o lado pensando em levantar o cotovelo. Pare na altura do ombro.",
+        safety_notes: "Não suba a mão acima do ombro. Não balance.",
+        options: [],
+        video_url: ""
+    },
+    "std_db_lateral_raise": {
+        id: "std_db_lateral_raise",
+        name: "Dumbbell Lateral Raise",
+        instructions: "Segure os halteres ao lado do corpo. Eleve lateralmente até a altura do ombro.",
+        safety_notes: "Só use se não tiver cabo.",
+        options: [],
+        video_url: ""
+    },
+    "std_overhead_cable_triceps": {
+        id: "std_overhead_cable_triceps",
+        name: "Overhead Cable Triceps Extension",
+        instructions: "De costas para a polia alta, estenda os braços acima da cabeça.",
+        safety_notes: "Mantenha os cotovelos próximos da cabeça.",
+        options: [],
+        video_url: ""
+    },
+    "std_triceps_pushdown": {
+        id: "std_triceps_pushdown",
+        name: "Triceps Pushdown",
+        instructions: "Corda ou barra na polia alta. Estenda os braços para baixo.",
+        safety_notes: "Ombros fixos, cotovelos junto ao corpo.",
+        options: [],
+        video_url: ""
+    },
+    "std_skullcrushers": {
+        id: "std_skullcrushers",
+        name: "Skullcrushers",
+        instructions: "Barra ou halteres. Deitado, desça o peso até a testa.",
+        safety_notes: "Não movimente os ombros.",
+        options: [],
+        video_url: ""
+    },
+    "std_hammer_curl": {
+        id: "std_hammer_curl",
+        name: "Hammer Curl (Rosca Martelo)",
+        instructions: "Segure os halteres como martelos (polegar para cima). Rosca até o ombro.",
+        safety_notes: "Não balance o tronco.",
+        options: [],
+        video_url: ""
+    },
+    "std_bayesian_curl": {
+        id: "std_bayesian_curl",
+        name: "Bayesian Curl (Rosca Polia Atrás do Tronco)",
+        instructions: "Polia baixa atrás de você, execute a rosca mantendo o braço estendido para trás.",
+        safety_notes: "Foco na contração do bíceps.",
+        options: [],
+        video_url: ""
+    },
+    // Lower A Standard
+    "std_hack_squat": {
+        id: "std_hack_squat",
+        name: "Hack Squat (Deep Range)",
+        instructions: "Desça até a máxima amplitude com controle. Empurre através dos calcanhares.",
+        safety_notes: "Não deixe os joelhos passarem muito da ponta dos pés.",
+        options: [],
+        video_url: ""
+    },
+    "std_leg_press_45": {
+        id: "std_leg_press_45",
+        name: "Leg Press 45º",
+        instructions: "Pés na plataforma, desça controladamente.",
+        safety_notes: "Não tire a lombar do encosto.",
+        options: [],
+        video_url: ""
+    },
+    "std_smith_squat": {
+        id: "std_smith_squat",
+        name: "Smith Machine Squat",
+        instructions: "Agachamento no Smith Machine.",
+        safety_notes: "Ajuste a posição dos pés.",
+        options: [],
+        video_url: ""
+    },
+    "std_rdl": {
+        id: "std_rdl",
+        name: "RDL (Romanian Deadlift)",
+        instructions: "Segure a barra/halteres. Desça com as costas retas, quadril para trás. Sinta o alongamento dos posteriores.",
+        safety_notes: "Não arredonde a lombar. Use straps se necessário. Controle a descida.",
+        options: [],
+        video_url: ""
+    },
+    "std_stiff": {
+        id: "std_stiff",
+        name: "Stiff Leg Deadlift",
+        instructions: "Similar ao RDL, pernas mais retas.",
+        safety_notes: "Não arredonde a lombar.",
+        options: [],
+        video_url: ""
+    },
+    "std_seated_leg_curl": {
+        id: "std_seated_leg_curl",
+        name: "Seated Leg Curl (Cadeira Flexora)",
+        instructions: "Tronco levemente à frente. Flexione até a contração total. + 5 parciais na última série.",
+        safety_notes: "Não balance.",
+        options: [],
+        video_url: ""
+    },
+    "std_lying_leg_curl": {
+        id: "std_lying_leg_curl",
+        name: "Lying Leg Curl (Mesa Flexora)",
+        instructions: "Deite de bruços. Flexione até tocar o glúteo.",
+        safety_notes: "Não levante a bunda do banco.",
+        options: [],
+        video_url: ""
+    },
+    "std_adductor": {
+        id: "std_adductor",
+        name: "Adductor Machine (Cadeira Adutora)",
+        instructions: "Amplitude máxima. Abra bem e feche bem.",
+        safety_notes: "Movimentos controlados.",
+        options: [],
+        video_url: ""
+    },
+    "std_standing_calf": {
+        id: "std_standing_calf",
+        name: "Standing Calf Raise (Panturrilha em Pé)",
+        instructions: "Pausa de 2s embaixo (alongamento). Suba até a contração total.",
+        safety_notes: "Não use impulso. Não dobre os joelhos.",
+        options: [],
+        video_url: ""
+    },
+    // Upper B Standard
+    "std_db_ohp": {
+        id: "std_db_ohp",
+        name: "Dumbbell Overhead Press (Sentado)",
+        instructions: "Sentado, empurre os halteres acima da cabeça.",
+        safety_notes: "Não arqueie a lombar excessivamente.",
+        options: [],
+        video_url: ""
+    },
+    "std_machine_shoulder_press": {
+        id: "std_machine_shoulder_press",
+        name: "Machine Shoulder Press",
+        instructions: "Desenvolvimento na máquina.",
+        safety_notes: "Ajuste o banco.",
+        options: [],
+        video_url: ""
+    },
+    "std_neutral_pulldown": {
+        id: "std_neutral_pulldown",
+        name: "Neutral Grip Lat Pulldown",
+        instructions: "Foco no cotovelo descendo para os bolsos. + 4 parciais embaixo na última.",
+        safety_notes: "Não jogue o corpo para trás.",
+        options: [],
+        video_url: ""
+    },
+    "std_pull_ups": {
+        id: "std_pull_ups",
+        name: "Pull-Ups (Barra Fixa)",
+        instructions: "Se conseguir fazer 10+ reps, use esta opção.",
+        safety_notes: "Movimento completo.",
+        options: [],
+        video_url: ""
+    },
+    "std_dip": {
+        id: "std_dip",
+        name: "Dip (Paralelas)",
+        instructions: "Desça controladamente, suba até extensão completa.",
+        safety_notes: "Não desça demais se tiver dor no ombro.",
+        options: [],
+        video_url: ""
+    },
+    "std_decline_press": {
+        id: "std_decline_press",
+        name: "Supino Declinado",
+        instructions: "Banco declinado, empurre a barra/halteres.",
+        safety_notes: "Desça controladamente.",
+        options: [],
+        video_url: ""
+    },
+    "std_incline_db_curl": {
+        id: "std_incline_db_curl",
+        name: "Incline Dumbbell Curl (Banco 45º)",
+        instructions: "Banco inclinado, braços pendurados. Rosca.",
+        safety_notes: "Não mova o ombro.",
+        options: [],
+        video_url: ""
+    },
+    "std_face_pulls": {
+        id: "std_face_pulls",
+        name: "Face Pulls (Polia Alta)",
+        instructions: "Puxe para o rosto, separando as mãos no final. Cotovelos altos.",
+        safety_notes: "Foco na retração escapular.",
+        options: [],
+        video_url: ""
+    },
+    // Lower B Standard
+    "std_deadlift": {
+        id: "std_deadlift",
+        name: "Deadlift (Terra Convencional/Sumo)",
+        instructions: "Apenas 2 séries pesadas. Descanse 3-5 minutos entre elas.",
+        safety_notes: "Lombar neutra. Empurre o chão.",
+        options: [],
+        video_url: ""
+    },
+    "std_single_leg_press": {
+        id: "std_single_leg_press",
+        name: "Single Leg Press (Leg Press Unilateral)",
+        instructions: "Pés no alto da plataforma (foco glúteo). O Terra já fritou a lombar, este é mais seguro.",
+        safety_notes: "Não tire o glúteo do banco.",
+        options: [],
+        video_url: ""
+    },
+    "std_leg_extension": {
+        id: "std_leg_extension",
+        name: "Leg Extension (Cadeira Extensora)",
+        instructions: "Controlado. + Dropset na última série.",
+        safety_notes: "Não chute.",
+        options: [],
+        video_url: ""
+    },
+    "std_seated_calf": {
+        id: "std_seated_calf",
+        name: "Seated Calf Raise (Panturrilha Sentada)",
+        instructions: "Foco no sóleo. Amplitude total.",
+        safety_notes: "Controle o movimento.",
+        options: [],
+        video_url: ""
+    },
+    "std_cable_crunch": {
+        id: "std_cable_crunch",
+        name: "Cable Crunch (Abdominal Polia)",
+        instructions: "Ajoelhado, puxe a corda para baixo contraindo o abdômen.",
+        safety_notes: "Foco no core, não nos braços.",
+        options: [],
+        video_url: ""
+    },
+
     // --- STRETCHING ---
     "stretch_chin_tucks": {
         id: "stretch_chin_tucks",
@@ -726,6 +1011,219 @@ export const INITIAL_WORKOUTS: WorkoutSession[] = [
                 targetSets: 3,
                 targetReps: "15-20",
                 targetRir: "0-2"
+            }
+        ]
+    },
+    // --- STANDARD HYPERTROPHY WORKOUTS (No Scoliosis) ---
+    {
+        id: "std_upper_a",
+        name: "WORKOUT 1: UPPER A",
+        description: "Foco Em Tensão De Alongamento",
+        exercises: [
+            {
+                slotId: "std_ua_1",
+                title: "First Exercise (Warm-up and 3 hard sets of 6-10 reps)",
+                primaryExerciseId: "std_incline_db_press",
+                availableExerciseIds: ["std_incline_db_press", "std_machine_chest_press", "std_smith_incline_press"],
+                targetSets: 3,
+                targetReps: "8",
+                targetRir: "2-1"
+            },
+            {
+                slotId: "std_ua_2",
+                title: "Second Exercise (3 hard sets of 8-12 reps)",
+                primaryExerciseId: "std_chest_supported_row",
+                availableExerciseIds: ["std_chest_supported_row", "std_one_arm_db_row", "std_cable_seated_row"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2-0"
+            },
+            {
+                slotId: "std_ua_3",
+                title: "Third Exercise (3 hard sets of 12-15 reps)",
+                primaryExerciseId: "std_cable_lateral_raise",
+                availableExerciseIds: ["std_cable_lateral_raise", "std_db_lateral_raise"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "2-0",
+                notes: "Só use halter se não tiver cabo."
+            },
+            {
+                slotId: "std_ua_4",
+                title: "Fourth Exercise (3 hard sets of 10-15 reps)",
+                primaryExerciseId: "std_overhead_cable_triceps",
+                availableExerciseIds: ["std_overhead_cable_triceps", "std_triceps_pushdown", "std_skullcrushers"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "1-0"
+            },
+            {
+                slotId: "std_ua_5",
+                title: "Fifth Exercise (3 Hard Sets of 12-15 reps)",
+                primaryExerciseId: "std_hammer_curl",
+                availableExerciseIds: ["std_hammer_curl", "std_bayesian_curl"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "1-0"
+            }
+        ]
+    },
+    {
+        id: "std_lower_a",
+        name: "WORKOUT 2: LOWER A",
+        description: "Foco Quadríceps/Posterior",
+        exercises: [
+            {
+                slotId: "std_la_1",
+                title: "First Exercise (Warm-up and 3 hard sets of 6-10 reps)",
+                primaryExerciseId: "std_hack_squat",
+                availableExerciseIds: ["std_hack_squat", "std_leg_press_45", "std_smith_squat"],
+                targetSets: 3,
+                targetReps: "8",
+                targetRir: "2-1"
+            },
+            {
+                slotId: "std_la_2",
+                title: "Second Exercise (3 hard sets of 8-10 reps)",
+                primaryExerciseId: "std_rdl",
+                availableExerciseIds: ["std_rdl", "std_stiff"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2-1",
+                notes: "Usar Straps se necessário. Controlar a descida."
+            },
+            {
+                slotId: "std_la_3",
+                title: "Third Exercise (3 hard sets of 10-15 reps)",
+                primaryExerciseId: "std_seated_leg_curl",
+                availableExerciseIds: ["std_seated_leg_curl", "std_lying_leg_curl"],
+                targetSets: 3,
+                targetReps: "12",
+                notes: "Tronco levemente à frente. + 5 parciais na última."
+            },
+            {
+                slotId: "std_la_4",
+                title: "Fourth Exercise (3 Hard Sets of 12-15 reps)",
+                primaryExerciseId: "std_adductor",
+                availableExerciseIds: ["std_adductor"],
+                targetSets: 3,
+                targetReps: "15",
+                targetRir: "1-0"
+            },
+            {
+                slotId: "std_la_5",
+                title: "Fifth Exercise (4 hard sets of 12-15 reps)",
+                primaryExerciseId: "std_standing_calf",
+                availableExerciseIds: ["std_standing_calf"],
+                targetSets: 4,
+                targetReps: "15",
+                notes: "Pausa 2s embaixo (alongamento)."
+            }
+        ]
+    },
+    {
+        id: "std_upper_b",
+        name: "WORKOUT 3: UPPER B",
+        description: "Foco Vertical/Bíceps",
+        exercises: [
+            {
+                slotId: "std_ub_1",
+                title: "First Exercise (Warm-up and 3 hard sets of 8-10 reps)",
+                primaryExerciseId: "std_db_ohp",
+                availableExerciseIds: ["std_db_ohp", "std_machine_shoulder_press"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2-0"
+            },
+            {
+                slotId: "std_ub_2",
+                title: "Second Exercise (3 hard sets of 8-12 reps)",
+                primaryExerciseId: "std_neutral_pulldown",
+                availableExerciseIds: ["std_neutral_pulldown", "std_pull_ups"],
+                targetSets: 3,
+                targetReps: "10",
+                notes: "Foco no cotovelo descendo. + 4 parciais embaixo."
+            },
+            {
+                slotId: "std_ub_3",
+                title: "Third Exercise (3 hard sets of 10-12 reps)",
+                primaryExerciseId: "std_dip",
+                availableExerciseIds: ["std_dip", "std_machine_chest_press", "std_decline_press"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2-0"
+            },
+            {
+                slotId: "std_ub_4",
+                title: "Fourth Exercise (3 hard sets of 10-15 reps)",
+                primaryExerciseId: "std_incline_db_curl",
+                availableExerciseIds: ["std_incline_db_curl"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "1-0"
+            },
+            {
+                slotId: "std_ub_5",
+                title: "Fifth Exercise (3 Hard Sets of 15-20 reps)",
+                primaryExerciseId: "std_face_pulls",
+                availableExerciseIds: ["std_face_pulls"],
+                targetSets: 3,
+                targetReps: "15",
+                targetRir: "2-0"
+            }
+        ]
+    },
+    {
+        id: "std_lower_b",
+        name: "WORKOUT 4: LOWER B",
+        description: "Foco Glúteo/Unilateral",
+        exercises: [
+            {
+                slotId: "std_lb_1",
+                title: "First Exercise (Warm-up and 2 hard sets of 5-8 reps)",
+                primaryExerciseId: "std_deadlift",
+                availableExerciseIds: ["std_deadlift"],
+                targetSets: 2,
+                targetReps: "5",
+                targetRir: "2-1",
+                notes: "Apenas 2 séries pesadas. Descanse 3-5 minutos."
+            },
+            {
+                slotId: "std_lb_2",
+                title: "Second Exercise (3 hard sets of 8-10 reps/leg)",
+                primaryExerciseId: "std_single_leg_press",
+                availableExerciseIds: ["std_single_leg_press"],
+                targetSets: 3,
+                targetReps: "10",
+                notes: "Pés no alto da plataforma (Foco Glúteo)."
+            },
+            {
+                slotId: "std_lb_3",
+                title: "Third Exercise (3 hard sets of 12-15 reps)",
+                primaryExerciseId: "std_leg_extension",
+                availableExerciseIds: ["std_leg_extension"],
+                targetSets: 3,
+                targetReps: "15",
+                notes: "Controlado. + Dropset na última."
+            },
+            {
+                slotId: "std_lb_4",
+                title: "Fourth Exercise (3 hard sets of 12-15 reps)",
+                primaryExerciseId: "std_seated_calf",
+                availableExerciseIds: ["std_seated_calf"],
+                targetSets: 3,
+                targetReps: "15",
+                targetRir: "1-0",
+                notes: "Foco: Músculo Sóleo."
+            },
+            {
+                slotId: "std_lb_5",
+                title: "Fifth Exercise (3 hard sets of 15-20 reps)",
+                primaryExerciseId: "std_cable_crunch",
+                availableExerciseIds: ["std_cable_crunch"],
+                targetSets: 3,
+                targetReps: "15",
+                targetRir: "2-0"
             }
         ]
     },
