@@ -20,7 +20,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useEffect, useState, useMemo } from "react"
-import { Dumbbell, Home as HomeIcon, Building2, Calendar, Sparkles } from "lucide-react"
+import { Dumbbell, Home as HomeIcon, Building2, Calendar, Sparkles, Database } from "lucide-react"
+import { DataManagement } from "@/components/workout/DataManagement"
 
 // Stretching exercises data
 const stretchingExercises = [
@@ -112,7 +113,7 @@ function getNextSuggestedWorkout(logs: { workoutId: string, date: number }[], wo
 export default function Home() {
   const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase, logs } = useWorkoutStore()
   const [mounted, setMounted] = useState(false)
-  const [mode, setMode] = useState<'menu' | 'workout' | 'workout-standard' | 'stretching' | 'stretching-location'>('menu')
+  const [mode, setMode] = useState<'menu' | 'workout' | 'workout-standard' | 'stretching' | 'stretching-location' | 'dados'>('menu')
   const [stretchingLocation, setStretchingLocation] = useState<'casa' | 'academia' | null>(null)
 
   useEffect(() => {
@@ -229,6 +230,56 @@ export default function Home() {
                 </CardHeader>
               </Card>
             </Link>
+
+            {/* Dados */}
+            <Card
+              className="hover:border-cyan-500 cursor-pointer transition-all hover:shadow-lg group"
+              onClick={() => setMode('dados')}
+            >
+              <CardHeader className="flex flex-row items-center gap-4 py-8">
+                <div className="h-12 w-12 rounded-full bg-cyan-100 dark:bg-cyan-900/50 flex items-center justify-center text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
+                  <Database className="h-6 w-6" />
+                </div>
+                <div className="text-left">
+                  <CardTitle>Dados</CardTitle>
+                  <CardDescription>Exportar / Importar backup</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  // DATA MANAGEMENT VIEW
+  if (mode === 'dados') {
+    return (
+      <main className="min-h-screen bg-slate-50 p-4 md:p-8 dark:bg-slate-950">
+        <div className="mx-auto max-w-md space-y-8">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" onClick={() => setMode('menu')}>
+              ← Voltar
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Gerenciar Dados
+              </h1>
+              <p className="text-slate-500 dark:text-slate-400">
+                Exportar ou importar backup dos treinos
+              </p>
+            </div>
+          </div>
+
+          <DataManagement />
+
+          <div className="text-sm text-muted-foreground space-y-2 p-4 bg-slate-100 dark:bg-slate-900 rounded-lg">
+            <p><strong>💡 Dica:</strong></p>
+            <ul className="list-disc list-inside space-y-1">
+              <li>Use <strong>Exportar</strong> para fazer backup dos seus treinos</li>
+              <li>Use <strong>Importar</strong> para restaurar um backup</li>
+              <li>Os dados são salvos em formato JSON</li>
+            </ul>
           </div>
         </div>
       </main>
@@ -417,8 +468,8 @@ export default function Home() {
                   )}
                 </div>
                 <Card className={`transition-all hover:shadow-md ${isSuggested
-                    ? 'ring-2 ring-primary ring-offset-2 border-primary/50 shadow-lg'
-                    : 'border-slate-200 dark:border-slate-800'
+                  ? 'ring-2 ring-primary ring-offset-2 border-primary/50 shadow-lg'
+                  : 'border-slate-200 dark:border-slate-800'
                   }`}>
                   <CardContent className="pt-6">
                     <ul className="mb-6 space-y-3 text-sm text-slate-600 dark:text-slate-300">
