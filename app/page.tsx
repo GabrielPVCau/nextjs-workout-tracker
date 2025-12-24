@@ -20,7 +20,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { Dumbbell, Home as HomeIcon, Building2 } from "lucide-react"
+import { Dumbbell, Home as HomeIcon, Building2, Calendar } from "lucide-react"
 
 // Stretching exercises data
 const stretchingExercises = [
@@ -172,6 +172,23 @@ export default function Home() {
                 </div>
               </CardHeader>
             </Card>
+
+            {/* Calendário */}
+            <Link href="/calendar">
+              <Card
+                className="hover:border-purple-500 cursor-pointer transition-all hover:shadow-lg group"
+              >
+                <CardHeader className="flex flex-row items-center gap-4 py-8">
+                  <div className="h-12 w-12 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+                    <Calendar className="h-6 w-6" />
+                  </div>
+                  <div className="text-left">
+                    <CardTitle>Calendário</CardTitle>
+                    <CardDescription>Histórico de treinos</CardDescription>
+                  </div>
+                </CardHeader>
+              </Card>
+            </Link>
           </div>
         </div>
       </main>
