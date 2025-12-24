@@ -50,6 +50,8 @@ interface WorkoutState {
     // History helpers
     getExerciseHistory: (exerciseId: string, workoutId: string) => { setNumber: number; weight: number; reps: number }[];
     getLastWorkoutDate: (exerciseId: string) => number | null;
+    getWorkoutDates: () => Date[];
+    getLogsByDate: (date: Date) => Log[];
 }
 
 export const useWorkoutStore = create<WorkoutState>()(
@@ -316,6 +318,23 @@ export const useWorkoutStore = create<WorkoutState>()(
                     .sort((a, b) => b.date - a.date)[0];
 
                 return previousLog?.date ?? null;
+            },
+
+            // Get all unique dates that have workouts
+            getWorkoutDates: () => {
+                const { logs } = get();
+                const uniqueDates = new Set<string>();
+                logs.forEach(log => {
+                    uniqueDates.add(new Date(log.date).toDateString());
+                });
+                return Array.from(uniqueDates).map(d => new Date(d));
+            },
+
+            // Get all logs for a specific date
+            getLogsByDate: (date: Date) => {
+                const { logs } = get();
+                const targetDateStr = date.toDateString();
+                return logs.filter(l => new Date(l.date).toDateString() === targetDateStr);
             },
         }),
         {
