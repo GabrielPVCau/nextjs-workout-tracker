@@ -60,9 +60,9 @@ export default function WorkoutPage() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20">
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
             {/* Header */}
-            <header className="sticky top-0 z-10 border-b bg-white/80 px-4 py-3 backdrop-blur dark:bg-slate-900/80">
+            <header className="sticky top-0 z-10 border-b bg-white/80 px-3 py-2 backdrop-blur dark:bg-slate-900/80">
                 <div className="mx-auto flex max-w-2xl items-center justify-between">
                     <Button variant="ghost" size="sm" onClick={() => router.back()}>
                         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -91,10 +91,7 @@ export default function WorkoutPage() {
             </header>
 
             {/* Content */}
-            <main className="mx-auto max-w-2xl p-4 space-y-6">
-                <p className="text-sm text-slate-500 dark:text-slate-400 text-center mb-6">
-                    {plan.description}
-                </p>
+            <main className="mx-auto max-w-2xl px-3 py-2 space-y-3">
 
                 {/* Single Exercise Card */}
                 <ExerciseCard
@@ -104,7 +101,7 @@ export default function WorkoutPage() {
                 />
 
                 {/* Navigation Buttons */}
-                <div className="pt-4 space-y-3">
+                <div className="pt-2 space-y-2 pb-3">
                     {/* Previous / Next Row */}
                     <div className="flex gap-3">
                         {!isFirstExercise && (
@@ -138,9 +135,7 @@ export default function WorkoutPage() {
                         )}
                     </div>
 
-                    <p className="text-center text-xs text-muted-foreground">
-                        Os logs são salvos automaticamente ao adicionar cada série.
-                    </p>
+
                 </div>
             </main>
         </div>

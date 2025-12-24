@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { ArrowRightLeft, Check, Plus, Trash2 } from "lucide-react"
+import { ArrowRightLeft, Check, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react"
 import { SafetyCallout } from "./SafetyCallout"
 import { EditExerciseDialog } from "./EditExerciseDialog"
 import { SwapDialog } from "./SwapDialog"
@@ -28,6 +28,7 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
     const { exerciseDatabase, logs, logSet, deleteLog } = useWorkoutStore()
     const [isSwapOpen, setSwapOpen] = useState(false)
     const [isEditOpen, setEditOpen] = useState(false)
+    const [showDetails, setShowDetails] = useState(false)
 
     const exercise = exerciseDatabase[slot.primaryExerciseId]
 
@@ -93,63 +94,77 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
 
     return (
         <Card className="scroll-mt-4">
-            <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1">
-                        <div className="text-xs font-semibold text-primary uppercase tracking-wider">
+            <CardHeader className="pb-2 pt-4 px-4">
+                <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-0.5 flex-1">
+                        <div className="text-[10px] font-semibold text-primary uppercase tracking-wider">
                             {slot.title}
                         </div>
-                        <CardTitle className="text-xl lg:text-2xl">{exercise.name}</CardTitle>
+                        <CardTitle className="text-lg lg:text-xl leading-tight">{exercise.name}</CardTitle>
                     </div>
-                    <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => setEditOpen(true)} title="Edit Text">
-                            <Pencil className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex gap-0.5">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditOpen(true)} title="Editar">
+                            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => setSwapOpen(true)} title="Swap Exercise">
-                            <ArrowRightLeft className="h-4 w-4" />
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSwapOpen(true)} title="Trocar">
+                            <ArrowRightLeft className="h-3.5 w-3.5" />
                         </Button>
                     </div>
                 </div>
-
-                {/* Justification - Only show if exists */}
-                {exercise.justification && (
-                    <p className="text-sm text-slate-600 dark:text-slate-400 italic bg-slate-100 dark:bg-slate-800 p-3 rounded-md mt-2 border-l-4 border-primary/50">
-                        "{exercise.justification}"
-                    </p>
-                )}
             </CardHeader>
 
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-3 px-4 pb-4">
 
-                {/* Safety First */}
+                {/* Safety Alert - Always visible, compact */}
                 <SafetyCallout text={exercise.safety_notes} />
 
-                {/* Instructions */}
-                <div className="space-y-2">
-                    <h4 className="text-sm font-medium text-slate-900 dark:text-slate-100">Como fazer:</h4>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        {exercise.instructions}
-                    </p>
-                    {slot.notes && (
-                        <p className="text-sm font-medium text-amber-600 dark:text-amber-400 mt-1">
-                            Nota: {slot.notes}
-                        </p>
-                    )}
-                </div>
+                {/* Expandable Details Section */}
+                <button
+                    type="button"
+                    onClick={() => setShowDetails(!showDetails)}
+                    className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 rounded hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                >
+                    <span>📖 Ver instruções e opções</span>
+                    {showDetails ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                </button>
 
-                {/* Options / Swaps List */}
-                {slot.availableExerciseIds.length > 1 && (
-                    <div className="rounded-md bg-slate-100 p-3 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                        <span className="font-semibold text-slate-900 dark:text-slate-200">Opções: </span>
-                        {slot.availableExerciseIds
-                            .filter(id => id !== exercise.id)
-                            .map(id => exerciseDatabase[id]?.name)
-                            .join(", ")}
+                {showDetails && (
+                    <div className="space-y-2 text-sm animate-slide-down">
+                        {/* Justification */}
+                        {exercise.justification && (
+                            <p className="text-slate-600 dark:text-slate-400 text-xs bg-slate-50 dark:bg-slate-900 p-2 rounded border-l-2 border-primary/50">
+                                "{exercise.justification}"
+                            </p>
+                        )}
+
+                        {/* Instructions */}
+                        <div>
+                            <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Como fazer:</p>
+                            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                {exercise.instructions}
+                            </p>
+                            {slot.notes && (
+                                <p className="text-xs font-medium text-amber-600 dark:text-amber-400 mt-1">
+                                    ⚠️ {slot.notes}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Options */}
+                        {slot.availableExerciseIds.length > 1 && (
+                            <div className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-900 p-2 rounded">
+                                <span className="font-medium">Opções: </span>
+                                {slot.availableExerciseIds
+                                    .filter(id => id !== exercise.id)
+                                    .map(id => exerciseDatabase[id]?.name)
+                                    .join(", ")}
+                            </div>
+                        )}
                     </div>
                 )}
 
-                {/* Logger - New Design */}
-                <div className="rounded-lg border bg-slate-50/50 dark:bg-slate-950/50">
+                {/* Logger Table - Compact */}
+                <div className="rounded-lg border bg-slate-50/50 dark:bg-slate-950/50 overflow-hidden">
                     {/* Header */}
                     <div className="grid grid-cols-5 gap-1 border-b p-2 text-[10px] font-medium text-muted-foreground text-center uppercase">
                         <div>Set</div>
