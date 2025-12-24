@@ -48,14 +48,18 @@ const stretchingExercises = [
   },
   {
     exercise: "3. Y-W-T Raises",
+    exerciseAcademia: "3. Face Pulls",
     subtitle: "(Foco no \"W\")",
+    subtitleAcademia: "(Retração Escapular)",
     alternatives: "• Face Pulls (Melhor opção na academia)\n• Band Pull-Aparts\n• Blackburns",
+    alternativesAcademia: "• Y-W-T Raises (Sem equipamento)\n• Band Pull-Aparts\n• Blackburns",
     seriesReps: {
       preTreino: "2x 15 reps",
       emCasa: "3x 15 reps"
     },
     wrongWay: "Encolher os ombros p/ as orelhas (tenciona trapézio superior).",
-    rightWay: "Deitado de bruços. Puxe cotovelos p/ costelas (\"W\"). Esmague uma noz no meio das costas e empurre os ombros p/ longe das orelhas (p/ baixo)."
+    rightWay: "Deitado de bruços. Puxe cotovelos p/ costelas (\"W\"). Esmague uma noz no meio das costas e empurre os ombros p/ longe das orelhas (p/ baixo).",
+    rightWayAcademia: "Use a corda no cabo alto. Puxe p/ o rosto separando as mãos (rotação externa). Cotovelos altos. Esmague uma noz no meio das costas. Segure 1s no final."
   },
   {
     exercise: "4. Glute Bridge",
@@ -238,42 +242,51 @@ export default function Home() {
                     </tr>
                   </thead>
                   <tbody>
-                    {stretchingExercises.map((exercise, index) => (
-                      <tr
-                        key={index}
-                        className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-850'} hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
-                      >
-                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
-                          <div className="font-bold text-slate-900 dark:text-white">{exercise.exercise}</div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 italic">{exercise.subtitle}</div>
-                        </td>
-                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top whitespace-pre-line text-slate-600 dark:text-slate-300">
-                          {exercise.alternatives}
-                        </td>
-                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
-                          <div className="space-y-1">
-                            <div>
-                              <span className="font-semibold text-blue-600 dark:text-blue-400">
-                                {stretchingLocation === 'academia' ? 'Pré-Treino:' : 'Em Casa:'}
-                              </span>
-                              <span className="ml-1 text-slate-700 dark:text-slate-300">
-                                {stretchingLocation === 'academia' ? exercise.seriesReps.preTreino : exercise.seriesReps.emCasa}
-                              </span>
+                    {stretchingExercises.map((exercise, index) => {
+                      // Use academia-specific values if available
+                      const isAcademia = stretchingLocation === 'academia'
+                      const displayExercise = isAcademia && exercise.exerciseAcademia ? exercise.exerciseAcademia : exercise.exercise
+                      const displaySubtitle = isAcademia && exercise.subtitleAcademia ? exercise.subtitleAcademia : exercise.subtitle
+                      const displayAlternatives = isAcademia && exercise.alternativesAcademia ? exercise.alternativesAcademia : exercise.alternatives
+                      const displayRightWay = isAcademia && exercise.rightWayAcademia ? exercise.rightWayAcademia : exercise.rightWay
+
+                      return (
+                        <tr
+                          key={index}
+                          className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-850'} hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
+                        >
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="font-bold text-slate-900 dark:text-white">{displayExercise}</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400 italic">{displaySubtitle}</div>
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top whitespace-pre-line text-slate-600 dark:text-slate-300">
+                            {displayAlternatives}
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="space-y-1">
+                              <div>
+                                <span className="font-semibold text-blue-600 dark:text-blue-400">
+                                  {stretchingLocation === 'academia' ? 'Pré-Treino:' : 'Em Casa:'}
+                                </span>
+                                <span className="ml-1 text-slate-700 dark:text-slate-300">
+                                  {stretchingLocation === 'academia' ? exercise.seriesReps.preTreino : exercise.seriesReps.emCasa}
+                                </span>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
-                          <div className="text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded">
-                            {exercise.wrongWay}
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
-                          <div className="text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-2 rounded">
-                            {exercise.rightWay}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded">
+                              {exercise.wrongWay}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                            <div className="text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-2 rounded">
+                              {displayRightWay}
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>

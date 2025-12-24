@@ -5,7 +5,7 @@ import { useWorkoutStore } from "@/store/useWorkoutStore"
 import { Exercise, WorkoutSession } from "@/types"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input" // Need to Create standard Input? Or use default
+import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { ArrowRightLeft, Check, Plus, Trash2 } from "lucide-react"
 import { SafetyCallout } from "./SafetyCallout"
@@ -13,11 +13,15 @@ import { EditExerciseDialog } from "./EditExerciseDialog"
 import { SwapDialog } from "./SwapDialog"
 import { Pencil } from "lucide-react"
 
-// Standard HTML input used for simplicity and performance in this specific card context
-
 interface ExerciseCardProps {
     workoutId: string
     slot: WorkoutSession['exercises'][0]
+}
+
+interface SetData {
+    repsAtual: string
+    kgAtual: string
+    saved: boolean
 }
 
 export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
@@ -25,39 +29,64 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
     const [isSwapOpen, setSwapOpen] = useState(false)
     const [isEditOpen, setEditOpen] = useState(false)
 
-    // Logger State
-    const [weight, setWeight] = useState("")
-    const [reps, setReps] = useState("")
-    const [rir, setRir] = useState("")
-
     const exercise = exerciseDatabase[slot.primaryExerciseId]
+
+    // Get ALL previous logs for this exercise (sorted by date, most recent first)
+    // This includes logs from any day, to show the most recent values in "Anterior"
+    const allPreviousLogs = logs
+        .filter(l =>
+            l.exerciseId === exercise?.id &&
+            l.workoutId === workoutId
+        )
+        .sort((a, b) => b.date - a.date) // Most recent first
+
+    // Get the most recent session's logs (group by date)
+    const lastSessionDate = allPreviousLogs.length > 0
+        ? new Date(allPreviousLogs[0].date).toDateString()
+        : null
+
+    const lastSessionLogs = lastSessionDate
+        ? allPreviousLogs.filter(l => new Date(l.date).toDateString() === lastSessionDate)
+            .sort((a, b) => a.setNumber - b.setNumber)
+        : []
+
+    // Initialize sets based on targetSets - ALWAYS start empty
+    const targetSets = slot.targetSets || 3
+    const [sets, setSets] = useState<SetData[]>(() => {
+        return Array.from({ length: targetSets }, () => ({
+            repsAtual: "",
+            kgAtual: "",
+            saved: false
+        }))
+    })
+
     if (!exercise) return <div className="p-4 text-red-500">Exercise not found: {slot.primaryExerciseId}</div>
 
-    // Filter logs for this specific exercise TODAY
-    // In a real app we'd compare dates properly (start of day)
-    const today = new Date().toDateString()
-    const exerciseLogs = logs.filter(l =>
-        l.exerciseId === exercise.id &&
-        l.workoutId === workoutId &&
-        new Date(l.date).toDateString() === today
-    )
-
-    const handleSave = () => {
-        if (!weight || !reps) return // Basic validation
+    const handleSaveSet = (setIndex: number) => {
+        const setData = sets[setIndex]
+        if (!setData.kgAtual || !setData.repsAtual) return
 
         logSet({
             id: crypto.randomUUID(),
             date: Date.now(),
             workoutId,
             exerciseId: exercise.id,
-            setNumber: exerciseLogs.length + 1,
-            weight: Number(weight),
-            reps: Number(reps),
-            rir: Number(rir) || 0,
+            setNumber: setIndex + 1,
+            weight: Number(setData.kgAtual),
+            reps: Number(setData.repsAtual),
+            rir: 0,
         })
 
-        // Optional: Clear inputs? Keep weight for next set?
-        // setReps("") 
+        // Mark as saved
+        setSets(prev => prev.map((set, i) =>
+            i === setIndex ? { ...set, saved: true } : set
+        ))
+    }
+
+    const updateSet = (setIndex: number, field: 'repsAtual' | 'kgAtual', value: string) => {
+        setSets(prev => prev.map((set, i) =>
+            i === setIndex ? { ...set, [field]: value, saved: false } : set
+        ))
     }
 
     return (
@@ -117,57 +146,63 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
                     </div>
                 )}
 
-                {/* Logger */}
+                {/* Logger - New Design */}
                 <div className="rounded-lg border bg-slate-50/50 dark:bg-slate-950/50">
-                    <div className="grid grid-cols-4 gap-2 border-b p-3 text-xs font-medium text-muted-foreground text-center">
-                        <div>KG</div>
-                        <div>REPS</div>
-                        <div>RIR</div>
-                        <div>AÇÃO</div>
+                    {/* Header */}
+                    <div className="grid grid-cols-5 gap-1 border-b p-2 text-[10px] font-medium text-muted-foreground text-center uppercase">
+                        <div>Set</div>
+                        <div>Reps Ant.</div>
+                        <div>Reps Atual</div>
+                        <div>KG Ant.</div>
+                        <div>KG Atual</div>
                     </div>
 
-                    {/* History Rows */}
+                    {/* Set Rows */}
                     <div className="divide-y">
-                        {exerciseLogs.map((log, i) => (
-                            <div key={log.id} className="grid grid-cols-4 gap-2 p-3 items-center text-center text-sm">
-                                <div className="font-medium">{log.weight}</div>
-                                <div>{log.reps}</div>
-                                <div className="text-slate-500">{log.rir}</div>
-                                <div className="flex justify-center">
-                                    <Button variant="ghost" size="icon" className="h-6 w-6 text-red-400 hover:text-red-600" onClick={() => deleteLog(log.id)}>
-                                        <Trash2 className="h-3 w-3" />
-                                    </Button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                        {sets.map((set, i) => {
+                            const previousSet = lastSessionLogs[i]
+                            const isSaved = set.saved
 
-                    {/* Input Row */}
-                    <div className="grid grid-cols-4 gap-2 p-3 items-center bg-white dark:bg-slate-900 border-t">
-                        <input
-                            type="number"
-                            placeholder="kg"
-                            className="w-full rounded border p-1 text-center text-sm"
-                            value={weight}
-                            onChange={e => setWeight(e.target.value)}
-                        />
-                        <input
-                            type="number"
-                            placeholder="reps"
-                            className="w-full rounded border p-1 text-center text-sm"
-                            value={reps}
-                            onChange={e => setReps(e.target.value)}
-                        />
-                        <input
-                            type="number"
-                            placeholder="rir"
-                            className="w-full rounded border p-1 text-center text-sm"
-                            value={rir}
-                            onChange={e => setRir(e.target.value)}
-                        />
-                        <Button size="sm" onClick={handleSave} className="h-8 w-full px-0">
-                            <Check className="h-4 w-4" />
-                        </Button>
+                            return (
+                                <div
+                                    key={i}
+                                    className={`grid grid-cols-5 gap-1 p-2 items-center text-center text-sm ${isSaved ? 'bg-green-50 dark:bg-green-900/20' : 'bg-white dark:bg-slate-900'}`}
+                                >
+                                    {/* Set Number */}
+                                    <div className="font-bold text-slate-500">{i + 1}</div>
+
+                                    {/* Reps Anterior (read-only) */}
+                                    <div className="text-slate-400 text-xs">
+                                        {previousSet?.reps ?? '-'}
+                                    </div>
+
+                                    {/* Reps Atual (editable) */}
+                                    <input
+                                        type="number"
+                                        placeholder={slot.targetReps || "reps"}
+                                        className="w-full rounded border p-1 text-center text-sm bg-white dark:bg-slate-800"
+                                        value={set.repsAtual}
+                                        onChange={e => updateSet(i, 'repsAtual', e.target.value)}
+                                        onBlur={() => set.repsAtual && set.kgAtual && handleSaveSet(i)}
+                                    />
+
+                                    {/* KG Anterior (read-only) */}
+                                    <div className="text-slate-400 text-xs">
+                                        {previousSet?.weight ?? '-'}
+                                    </div>
+
+                                    {/* KG Atual (editable) */}
+                                    <input
+                                        type="number"
+                                        placeholder="kg"
+                                        className="w-full rounded border p-1 text-center text-sm bg-white dark:bg-slate-800"
+                                        value={set.kgAtual}
+                                        onChange={e => updateSet(i, 'kgAtual', e.target.value)}
+                                        onBlur={() => set.repsAtual && set.kgAtual && handleSaveSet(i)}
+                                    />
+                                </div>
+                            )
+                        })}
                     </div>
                 </div>
 
