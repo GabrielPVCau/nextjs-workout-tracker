@@ -801,7 +801,27 @@ export const EXERCISE_DATABASE: Record<string, Exercise> = {
         options: [],
         video_url: ""
     },
-    "stretch_plank_tap": { id: "stretch_plank_tap", name: "Prancha c/ Toque no Ombro", instructions: "Prancha alta, toque a mão no ombro oposto sem girar.", safety_notes: "", options: [], video_url: "", justification: "" }
+    "stretch_plank_tap": { id: "stretch_plank_tap", name: "Prancha c/ Toque no Ombro", instructions: "Prancha alta, toque a mão no ombro oposto sem girar.", safety_notes: "", options: [], video_url: "", justification: "" },
+
+    // --- FACIAL EXERCISES ---
+    "facial_cheek_lift": {
+        id: "facial_cheek_lift",
+        name: "High-Resistance Cheek Lift (Volume do Terço Médio)",
+        justification: "Exercício para volume do terço médio facial.",
+        instructions: "Faça um 'O' longo com a boca, cobrindo os dentes com os lábios. Ancore os dedos indicadores nos cantos externos dos olhos (para impedir pés de galinha). Sorria com as bochechas levantando os cantos da boca para cima (vertical), não para os lados. Carga: Use a base da palma da mão ou os polegares para empurrar as bochechas para baixo enquanto você tenta levantá-las. É uma batalha de força. Segure a contração máxima por 5 segundos.",
+        safety_notes: "Não faça rápido. Sem o tempo sob tensão (5s), é apenas aeróbico facial (queima gordura). Não deixe a testa franzir. Se a testa mexer, você falhou. Não faça todos os dias. O volume vem da recuperação.",
+        options: [],
+        video_url: ""
+    },
+    "facial_palatal_tongue_press": {
+        id: "facial_palatal_tongue_press",
+        name: "Palatal Tongue Press (Definição de Mandíbula e Papada)",
+        justification: "Este exercício substitui movimentos arriscados de pescoço que podem criar bandas no platisma.",
+        instructions: "Feche a boca e relaxe os lábios. Pressione toda a superfície da língua (principalmente a parte de trás, não só a ponta) contra o céu da boca com força máxima. Mantenha a pressão por 5 a 10 segundos. Você deve sentir uma tensão profunda sob o queixo (músculo digástrico e milo-hióideo). Solte e repita.",
+        safety_notes: "Não empurre a língua contra os dentes da frente (isso entorta os dentes). A pressão é para cima (vertical). Não use os dentes para morder enquanto faz força. O maxilar deve estar solto, apenas a língua trabalha. Não contraia o pescoço visivelmente (aquelas 'cordas' verticais não devem saltar).",
+        options: [],
+        video_url: ""
+    }
 };
 
 export const INITIAL_WORKOUTS: WorkoutSession[] = [
@@ -1276,6 +1296,15 @@ export const INITIAL_WORKOUTS: WorkoutSession[] = [
                 targetSets: 3,
                 targetReps: "6-8",
                 notes: "Pré: 2x 5/lado | Casa: 3x 6-8/lado"
+            },
+            {
+                slotId: "str_6",
+                title: "6. Exercícios Faciais (Em Casa)",
+                primaryExerciseId: "facial_cheek_lift",
+                availableExerciseIds: ["facial_cheek_lift", "facial_palatal_tongue_press"],
+                targetSets: 2,
+                targetReps: "15",
+                notes: "Cheek Lift: 2x15 (60s descanso) | Tongue Press: 3x10 (30s descanso). Segure 5-10s cada rep."
             }
         ]
     }

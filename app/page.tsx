@@ -86,6 +86,24 @@ const stretchingExercises = [
   }
 ]
 
+// Facial exercises data (only for home)
+const facialExercises = [
+  {
+    exercise: "1. High-Resistance Cheek Lift",
+    subtitle: "(Volume do Terço Médio)",
+    seriesReps: "2 séries x 15 repetições\n60s de descanso entre séries",
+    wrongWay: "Não faça rápido. Sem o tempo sob tensão (5s), é apenas aeróbico facial (queima gordura). Não deixe a testa franzir. Se a testa mexer, você falhou. Não faça todos os dias. O volume vem da recuperação.",
+    rightWay: "Faça um 'O' longo com a boca, cobrindo os dentes com os lábios. Ancore os dedos indicadores nos cantos externos dos olhos (para impedir pés de galinha). Sorria com as bochechas levantando os cantos da boca para cima (vertical), não para os lados. Carga: Use a base da palma da mão ou os polegares para empurrar as bochechas para baixo enquanto você tenta levantá-las. É uma batalha de força. Segure a contração máxima por 5 segundos."
+  },
+  {
+    exercise: "2. Palatal Tongue Press",
+    subtitle: "(Definição de Mandíbula e Papada)",
+    seriesReps: "3 séries x 10 repetições\n30s de descanso entre séries",
+    wrongWay: "Não empurre a língua contra os dentes da frente (isso entorta os dentes). A pressão é para cima (vertical). Não use os dentes para morder enquanto faz força. O maxilar deve estar solto, apenas a língua trabalha. Não contraia o pescoço visivelmente (aquelas 'cordas' verticais não devem saltar).",
+    rightWay: "Feche a boca e relaxe os lábios. Pressione toda a superfície da língua (principalmente a parte de trás, não só a ponta) contra o céu da boca com força máxima. Mantenha a pressão por 5 a 10 segundos. Você deve sentir uma tensão profunda sob o queixo (músculo digástrico e milo-hióideo). Solte e repita. Este exercício substitui movimentos arriscados de pescoço que podem criar bandas no platisma."
+  }
+]
+
 // Workout rotation order for suggestions
 const SCOLIOSIS_WORKOUT_ORDER = ['upper_a', 'lower_a', 'upper_b', 'lower_b']
 const STANDARD_WORKOUT_ORDER = ['std_upper_a', 'std_lower_a', 'std_upper_b', 'std_lower_b']
@@ -422,6 +440,66 @@ export default function Home() {
                   </tbody>
                 </table>
               </div>
+
+              {/* Facial Exercises Table - Only for Casa */}
+              {stretchingLocation === 'casa' && (
+                <div className="mt-8 space-y-4">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                    😊 Exercícios Faciais (Em Casa)
+                  </h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Exercícios para volume e definição facial. Não faça todos os dias - o volume vem da recuperação.
+                  </p>
+                  <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-slate-100 dark:bg-slate-800">
+                          <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                            Exercício
+                          </th>
+                          <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                            Séries & Reps
+                          </th>
+                          <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                            <span className="text-red-600 dark:text-red-400">Como NÃO fazer</span>
+                          </th>
+                          <th className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                            <span className="text-green-600 dark:text-green-400">Como FAZER</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {facialExercises.map((exercise, index) => (
+                          <tr
+                            key={index}
+                            className={`${index % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-850'} hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
+                          >
+                            <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                              <div className="font-bold text-slate-900 dark:text-white">{exercise.exercise}</div>
+                              <div className="text-xs text-slate-500 dark:text-slate-400 italic">{exercise.subtitle}</div>
+                            </td>
+                            <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top whitespace-pre-line">
+                              <span className="font-semibold text-blue-600 dark:text-blue-400">
+                                {exercise.seriesReps}
+                              </span>
+                            </td>
+                            <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                              <div className="text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded">
+                                {exercise.wrongWay}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
+                              <div className="text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 p-2 rounded">
+                                {exercise.rightWay}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
