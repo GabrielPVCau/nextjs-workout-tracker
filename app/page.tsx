@@ -93,7 +93,8 @@ const facialExercises = [
     subtitle: "(Volume do Terço Médio)",
     seriesReps: "2 séries x 15 repetições\n60s de descanso entre séries",
     wrongWay: "Não faça rápido. Sem o tempo sob tensão (5s), é apenas aeróbico facial (queima gordura). Não deixe a testa franzir. Se a testa mexer, você falhou. Não faça todos os dias. O volume vem da recuperação.",
-    rightWay: "Faça um 'O' longo com a boca, cobrindo os dentes com os lábios. Ancore os dedos indicadores nos cantos externos dos olhos (para impedir pés de galinha). Sorria com as bochechas levantando os cantos da boca para cima (vertical), não para os lados. Carga: Use a base da palma da mão ou os polegares para empurrar as bochechas para baixo enquanto você tenta levantá-las. É uma batalha de força. Segure a contração máxima por 5 segundos."
+    rightWay: "Faça um 'O' longo com a boca, cobrindo os dentes com os lábios. Ancore os dedos indicadores nos cantos externos dos olhos (para impedir pés de galinha). Sorria com as bochechas levantando os cantos da boca para cima (vertical), não para os lados. Carga: Use a base da palma da mão ou os polegares para empurrar as bochechas para baixo enquanto você tenta levantá-las. É uma batalha de força. Segure a contração máxima por 5 segundos.",
+    image: "/cheek-lift-exercise.png"
   },
   {
     exercise: "2. Palatal Tongue Press",
@@ -477,6 +478,13 @@ export default function Home() {
                             <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top">
                               <div className="font-bold text-slate-900 dark:text-white">{exercise.exercise}</div>
                               <div className="text-xs text-slate-500 dark:text-slate-400 italic">{exercise.subtitle}</div>
+                              {exercise.image && (
+                                <img
+                                  src={exercise.image}
+                                  alt={exercise.exercise}
+                                  className="mt-3 rounded-lg max-w-[200px] border border-slate-200 dark:border-slate-700"
+                                />
+                              )}
                             </td>
                             <td className="px-4 py-4 border-b border-slate-200 dark:border-slate-700 align-top whitespace-pre-line">
                               <span className="font-semibold text-blue-600 dark:text-blue-400">
