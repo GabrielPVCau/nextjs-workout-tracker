@@ -821,6 +821,188 @@ export const EXERCISE_DATABASE: Record<string, Exercise> = {
         safety_notes: "Não empurre a língua contra os dentes da frente (isso entorta os dentes). A pressão é para cima (vertical). Não use os dentes para morder enquanto faz força. O maxilar deve estar solto, apenas a língua trabalha. Não contraia o pescoço visivelmente (aquelas 'cordas' verticais não devem saltar).",
         options: [],
         video_url: ""
+    },
+
+    // --- ESCOLIOSE V2 EXERCISES ---
+    "v2_incline_db_press": {
+        id: "v2_incline_db_press",
+        name: "Incline Dumbbell Press (Supino Inclinado com Halteres - 30º)",
+        justification: "O uso de halteres é obrigatório para sua escoliose. A barra fixa o movimento e força o lado torto a compensar. Os halteres permitem liberdade articular. A inclinação de 30º foca no peitoral superior sem esmagar o ombro.",
+        instructions: "Deite no banco. Retraia as escápulas. Desça os pesos com os cotovelos apontando levemente para dentro (ângulo de 45º). Empurre até o topo.",
+        safety_notes: "Abrir os cotovelos em cruz (forma de T). Projetar a cabeça para frente.",
+        options: [],
+        video_url: ""
+    },
+    "v2_chest_supported_row": {
+        id: "v2_chest_supported_row",
+        name: "Chest Supported Row (Remada Apoiada no Peito)",
+        justification: "A \"Remada Rei\" para dores nas costas. O apoio no peito elimina a carga na lombar, permitindo focar 100% nos Romboides sem risco de cisalhamento.",
+        instructions: "Apoie o peito. Puxe a carga levando os cotovelos para o bolso de trás. Esmague as costas no final.",
+        safety_notes: "Usar impulso da lombar (gangorra). Encolher os ombros para as orelhas.",
+        options: [],
+        video_url: ""
+    },
+    "v2_cable_lateral_raise_cuff": {
+        id: "v2_cable_lateral_raise_cuff",
+        name: "Cable Lateral Raise c/ Cuff (Elevação Lateral na Polia com Tornozeleira no Pulso)",
+        justification: "ALTERAÇÃO CRÍTICA. Ao usar a tornozeleira no pulso em vez de segurar a manopla, você elimina a preensão manual. Isso desativa os flexores do antebraço, reduzindo drasticamente a chance de \"Double Crush\" (formigamento) e isolando puramente o deltoide.",
+        instructions: "Prenda a tornozeleira no pulso. Cabo na altura do joelho. Puxe para o lado pensando em levantar o cotovelo.",
+        safety_notes: "Subir a mão acima da linha do ombro. Segurar a manopla com força.",
+        options: [],
+        video_url: ""
+    },
+    "v2_lying_db_triceps": {
+        id: "v2_lying_db_triceps",
+        name: "Lying Dumbbell Triceps Extension (Tríceps Testa com Halteres)",
+        justification: "Deitado, sua cervical fica neutra. O halter permite ajustar a pegada (pegada neutra) para não estressar o cotovelo.",
+        instructions: "Deitado, braços para o teto, palmas viradas uma para a outra. Desça o peso ao lado da orelha.",
+        safety_notes: "Abrir os cotovelos. Mover o ombro junto com o braço.",
+        options: [],
+        video_url: ""
+    },
+    "v2_hammer_curl": {
+        id: "v2_hammer_curl",
+        name: "Hammer Curl (Rosca Martelo)",
+        justification: "A pegada neutra é a única segura para o nervo radial/ulnar em casos de tensão neural. Foca no braquial.",
+        instructions: "Segure os halteres como martelos. Suba até o ombro.",
+        safety_notes: "Girar o punho (supinar) no meio do caminho — isso torce o nervo.",
+        options: [],
+        video_url: ""
+    },
+    "v2_leg_press_unilateral": {
+        id: "v2_leg_press_unilateral",
+        name: "Leg Press 45º Unilateral",
+        justification: "Unilateral permite que o quadril acomode a assimetria da escoliose. O banco suporta a lombar.",
+        instructions: "Um pé na plataforma, alinhado com o quadril. Pé mais alto na chapa. A outra perna descansa no chão.",
+        safety_notes: "Tirar a lombar do encosto (\"enrolar\" o quadril). Deixar o joelho entrar (valgo).",
+        options: [],
+        video_url: ""
+    },
+    "v2_hyperextension_45": {
+        id: "v2_hyperextension_45",
+        name: "45º Hyperextension (Banco Romano / Extensão de Tronco)",
+        justification: "SUBSTITUIÇÃO OBRIGATÓRIA DO RDL. O RDL estira o nervo ciático (perigoso para você). O Banco Romano fixa o quadril e permite treinar glúteo/posterior sem estirar o nervo.",
+        instructions: "Apoie o quadril no banco. Mantenha o queixo colado no peito e as costas arredondadas (como um tatu bola) o tempo todo para focar no glúteo e inibir a lombar. Suba apertando a bunda.",
+        safety_notes: "Olhar para frente e arquear as costas (hiperextender a lombar) — isso pinça a coluna.",
+        options: [],
+        video_url: ""
+    },
+    "v2_lying_leg_curl": {
+        id: "v2_lying_leg_curl",
+        name: "Lying Leg Curl (Mesa Flexora - Deitado)",
+        justification: "Única forma segura de treinar posterior até a falha com tensão neural. Quadril estendido = nervo frouxo.",
+        instructions: "Quadril pressionado contra o banco.",
+        safety_notes: "Levantar a bunda do banco ao subir o peso.",
+        options: [],
+        video_url: ""
+    },
+    "v2_adductor_machine": {
+        id: "v2_adductor_machine",
+        name: "Adductor Machine (Cadeira Adutora)",
+        justification: "Estabiliza a pélvis.",
+        instructions: "Amplitude máxima controlada.",
+        safety_notes: "Movimentos curtos e rápidos (\"bombeando\").",
+        options: [],
+        video_url: ""
+    },
+    "v2_standing_calf_raise": {
+        id: "v2_standing_calf_raise",
+        name: "Standing Calf Raise (Panturrilha em Pé)",
+        justification: "Básico para volume.",
+        instructions: "Pausa de 2 segundos na parte de baixo (alongamento).",
+        safety_notes: "Usar impulso. Dobrar os joelhos.",
+        options: [],
+        video_url: ""
+    },
+    "v2_high_incline_db_press": {
+        id: "v2_high_incline_db_press",
+        name: "High Incline Dumbbell Press (Desenvolvimento c/ Halteres - 75º)",
+        justification: "Banco a 75º evita compressão vertical direta na cervical.",
+        instructions: "Apoie a cabeça no banco (obrigatório). Cotovelos levemente para frente (\"V\").",
+        safety_notes: "Olhar para cima desencostando a cabeça. Abrir os braços em \"T\".",
+        options: [],
+        video_url: ""
+    },
+    "v2_neutral_grip_pulldown": {
+        id: "v2_neutral_grip_pulldown",
+        name: "Neutral Grip Lat Pulldown (Puxada Alta Pegada Neutra)",
+        justification: "Pegada neutra = rotação externa = espaço para os nervos. Evita Síndrome do Impacto.",
+        instructions: "Puxe em direção ao topo do peito. Cotovelos para os bolsos da frente.",
+        safety_notes: "Jogar o corpo para trás.",
+        options: [],
+        video_url: ""
+    },
+    "v2_reverse_pec_deck": {
+        id: "v2_reverse_pec_deck",
+        name: "Reverse Pec Deck (Crucifixo Inverso na Máquina)",
+        justification: "SUBSTITUIÇÃO DO FACE PULL. O Face Pull exige rotação externa com abdução, o que pinça nervos em quem tem Double Crush. O Pec Deck trava seu tórax, elimina a instabilidade e foca no posterior de ombro/romboides com segurança total.",
+        instructions: "Peito no apoio. Empurre os braços para trás com os cotovelos levemente dobrados.",
+        safety_notes: "Encolher o trapézio ao empurrar.",
+        options: [],
+        video_url: ""
+    },
+    "v2_spider_curl": {
+        id: "v2_spider_curl",
+        name: "Spider Curl (Rosca Aranha - Peito no Banco Inclinado)",
+        justification: "Braço à frente do corpo = nervo frouxo. Apoio no peito = sem roubo.",
+        instructions: "Deite de bruços num banco a 45º. Braços mortos para baixo.",
+        safety_notes: "Levantar o ombro junto com o peso.",
+        options: [],
+        video_url: ""
+    },
+    "v2_decline_db_press": {
+        id: "v2_decline_db_press",
+        name: "Decline Dumbbell Press (Supino Declinado com Halteres)",
+        justification: "Tira a ação do trapézio e deltoide anterior. Foca no peitoral inferior e esterno.",
+        instructions: "Prenda as pernas. Empurre em linha reta para o teto (linha do mamilo).",
+        safety_notes: "Descer os halteres na linha do pescoço.",
+        options: [],
+        video_url: ""
+    },
+    "v2_barbell_hip_thrust": {
+        id: "v2_barbell_hip_thrust",
+        name: "Barbell Hip Thrust (Elevação Pélvica com Barra)",
+        justification: "Constrói força de glúteo sem carga vertical na coluna. Essencial para estabilizar a bacia na escoliose.",
+        instructions: "Costas no banco. Queixo no peito (olhando para os joelhos).",
+        safety_notes: "Olhar para o teto ou jogar a cabeça para trás.",
+        options: [],
+        video_url: ""
+    },
+    "v2_single_leg_press": {
+        id: "v2_single_leg_press",
+        name: "Single Leg Press (Leg Press Unilateral)",
+        justification: "Volume e segurança.",
+        instructions: "Pés altos, foco no calcanhar.",
+        safety_notes: "Tirar o glúteo do banco.",
+        options: [],
+        video_url: ""
+    },
+    "v2_leg_extension": {
+        id: "v2_leg_extension",
+        name: "Leg Extension (Cadeira Extensora)",
+        justification: "Isolamento seguro de quadríceps.",
+        instructions: "Suba completo, segure 1s.",
+        safety_notes: "Chutar a máquina (\"dar bica\").",
+        options: [],
+        video_url: ""
+    },
+    "v2_seated_calf_raise": {
+        id: "v2_seated_calf_raise",
+        name: "Seated Calf Raise (Panturrilha Sentada)",
+        justification: "Foca no Sóleo. A posição sentada (joelho dobrado) tira a tensão do nervo ciático, diferente da panturrilha em pé.",
+        instructions: "Amplitude total.",
+        safety_notes: "Balançar.",
+        options: [],
+        video_url: ""
+    },
+    "v2_dead_bug_isometric": {
+        id: "v2_dead_bug_isometric",
+        name: "Dead Bug (Inseto Morto) ISOMÉTRICO",
+        justification: "Movimento dinâmico pode estalar a coluna. A isometria (segurar a posição) cria rigidez protetora.",
+        instructions: "Costas chapadas no chão. Estenda braço e perna opostos e SEGURE por 5 segundos antes de trocar.",
+        safety_notes: "Deixar a lombar arquear.",
+        options: [],
+        video_url: ""
     }
 };
 
@@ -1305,6 +1487,217 @@ export const INITIAL_WORKOUTS: WorkoutSession[] = [
                 targetSets: 2,
                 targetReps: "15",
                 notes: "Cheek Lift: 2x15 (60s descanso) | Tongue Press: 3x10 (30s descanso). Segure 5-10s cada rep."
+            }
+        ]
+    },
+    // --- ESCOLIOSE V2 WORKOUTS ---
+    {
+        id: "v2_upper_a",
+        name: "WORKOUT 1: UPPER A",
+        description: "Peito, Costas, Ombro, Tríceps",
+        exercises: [
+            {
+                slotId: "v2_ua_1",
+                title: "First Exercise (Warm-up and 3 hard sets of 8-10 reps)",
+                primaryExerciseId: "v2_incline_db_press",
+                availableExerciseIds: ["v2_incline_db_press"],
+                targetSets: 3,
+                targetReps: "12, 10, 10",
+                targetRir: "2, 2, 1"
+            },
+            {
+                slotId: "v2_ua_2",
+                title: "Second Exercise (3 hard sets of 8-12 reps)",
+                primaryExerciseId: "v2_chest_supported_row",
+                availableExerciseIds: ["v2_chest_supported_row"],
+                targetSets: 3,
+                targetReps: "12, 10, 10",
+                targetRir: "2, 1, 0-1"
+            },
+            {
+                slotId: "v2_ua_3",
+                title: "Third Exercise (3 hard sets of 12-15 reps)",
+                primaryExerciseId: "v2_cable_lateral_raise_cuff",
+                availableExerciseIds: ["v2_cable_lateral_raise_cuff"],
+                targetSets: 3,
+                targetReps: "15, 12, 10+Dropset",
+                targetRir: "2, 1, 0"
+            },
+            {
+                slotId: "v2_ua_4",
+                title: "Fourth Exercise (3 hard sets of 10-15 reps)",
+                primaryExerciseId: "v2_lying_db_triceps",
+                availableExerciseIds: ["v2_lying_db_triceps"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "1, 1, 0"
+            },
+            {
+                slotId: "v2_ua_5",
+                title: "Fifth Exercise (3 Hard Sets of 12-15 reps)",
+                primaryExerciseId: "v2_hammer_curl",
+                availableExerciseIds: ["v2_hammer_curl"],
+                targetSets: 3,
+                targetReps: "12, 10, 10",
+                targetRir: "1, 0, 0"
+            }
+        ]
+    },
+    {
+        id: "v2_lower_a",
+        name: "WORKOUT 2: LOWER A",
+        description: "Foco Quadríceps/Posterior",
+        exercises: [
+            {
+                slotId: "v2_la_1",
+                title: "First Exercise (Warm-up and 3 hard sets of 8-10 reps)",
+                primaryExerciseId: "v2_leg_press_unilateral",
+                availableExerciseIds: ["v2_leg_press_unilateral"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2, 1, 1"
+            },
+            {
+                slotId: "v2_la_2",
+                title: "Second Exercise (3 hard sets of 10-15 reps)",
+                primaryExerciseId: "v2_hyperextension_45",
+                availableExerciseIds: ["v2_hyperextension_45"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "2, 2, 1",
+                notes: "Queixo no peito (Sempre). Coluna Arredondada (Glúteo). Aperte o glúteo no topo."
+            },
+            {
+                slotId: "v2_la_3",
+                title: "Third Exercise (3 hard sets of 10-15 reps)",
+                primaryExerciseId: "v2_lying_leg_curl",
+                availableExerciseIds: ["v2_lying_leg_curl"],
+                targetSets: 3,
+                targetReps: "12",
+                notes: "Quadril colado. + 5 parciais na última série."
+            },
+            {
+                slotId: "v2_la_4",
+                title: "Fourth Exercise (3 Hard Sets of 12-15 reps)",
+                primaryExerciseId: "v2_adductor_machine",
+                availableExerciseIds: ["v2_adductor_machine"],
+                targetSets: 3,
+                targetReps: "15",
+                targetRir: "1, 1, 0"
+            },
+            {
+                slotId: "v2_la_5",
+                title: "Fifth Exercise (4 hard sets of 12-15 reps)",
+                primaryExerciseId: "v2_standing_calf_raise",
+                availableExerciseIds: ["v2_standing_calf_raise"],
+                targetSets: 4,
+                targetReps: "15",
+                notes: "Pausa 2s embaixo."
+            }
+        ]
+    },
+    {
+        id: "v2_upper_b",
+        name: "WORKOUT 3: UPPER B",
+        description: "Foco Vertical E Bíceps",
+        exercises: [
+            {
+                slotId: "v2_ub_1",
+                title: "First Exercise (Warm-up and 3 hard sets of 8-10 reps)",
+                primaryExerciseId: "v2_high_incline_db_press",
+                availableExerciseIds: ["v2_high_incline_db_press"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2, 1, 0"
+            },
+            {
+                slotId: "v2_ub_2",
+                title: "Second Exercise (3 hard sets of 8-12 reps)",
+                primaryExerciseId: "v2_neutral_grip_pulldown",
+                availableExerciseIds: ["v2_neutral_grip_pulldown"],
+                targetSets: 3,
+                targetReps: "10",
+                notes: "Foco no cotovelo. Sem balanço. + 4 parciais na última."
+            },
+            {
+                slotId: "v2_ub_3",
+                title: "Third Exercise (3 hard sets of 10-12 reps)",
+                primaryExerciseId: "v2_reverse_pec_deck",
+                availableExerciseIds: ["v2_reverse_pec_deck"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "2, 1, 0"
+            },
+            {
+                slotId: "v2_ub_4",
+                title: "Fourth Exercise (3 hard sets of 10-15 reps)",
+                primaryExerciseId: "v2_spider_curl",
+                availableExerciseIds: ["v2_spider_curl"],
+                targetSets: 3,
+                targetReps: "12",
+                targetRir: "1, 0, 0"
+            },
+            {
+                slotId: "v2_ub_5",
+                title: "Fifth Exercise (3 Hard Sets of 10-12 reps)",
+                primaryExerciseId: "v2_decline_db_press",
+                availableExerciseIds: ["v2_decline_db_press"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2, 1, 0"
+            }
+        ]
+    },
+    {
+        id: "v2_lower_b",
+        name: "WORKOUT 4: LOWER B",
+        description: "Glúteo E Unilateral",
+        exercises: [
+            {
+                slotId: "v2_lb_1",
+                title: "First Exercise (Warm-up and 3 hard sets of 8-10 reps)",
+                primaryExerciseId: "v2_barbell_hip_thrust",
+                availableExerciseIds: ["v2_barbell_hip_thrust"],
+                targetSets: 3,
+                targetReps: "10",
+                targetRir: "2, 1, 1"
+            },
+            {
+                slotId: "v2_lb_2",
+                title: "Second Exercise (3 hard sets of 8-10 reps/leg)",
+                primaryExerciseId: "v2_single_leg_press",
+                availableExerciseIds: ["v2_single_leg_press"],
+                targetSets: 3,
+                targetReps: "10",
+                notes: "Pés no alto."
+            },
+            {
+                slotId: "v2_lb_3",
+                title: "Third Exercise (3 hard sets of 12-15 reps)",
+                primaryExerciseId: "v2_leg_extension",
+                availableExerciseIds: ["v2_leg_extension"],
+                targetSets: 3,
+                targetReps: "15",
+                notes: "Controlado. + Dropset na última."
+            },
+            {
+                slotId: "v2_lb_4",
+                title: "Fourth Exercise (3 hard sets of 12-15 reps)",
+                primaryExerciseId: "v2_seated_calf_raise",
+                availableExerciseIds: ["v2_seated_calf_raise"],
+                targetSets: 3,
+                targetReps: "15",
+                targetRir: "1, 0, 0"
+            },
+            {
+                slotId: "v2_lb_5",
+                title: "Fifth Exercise (3 hard sets of 15-20 reps)",
+                primaryExerciseId: "v2_dead_bug_isometric",
+                availableExerciseIds: ["v2_dead_bug_isometric"],
+                targetSets: 3,
+                targetReps: "10/lado",
+                targetRir: "2, 1, 0",
+                notes: "Segure 5s cada lado. Peso Corpo."
             }
         ]
     }

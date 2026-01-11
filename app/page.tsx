@@ -20,7 +20,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useEffect, useState, useMemo } from "react"
-import { Dumbbell, Home as HomeIcon, Building2, Calendar, Sparkles, Database } from "lucide-react"
+import { Dumbbell, Home as HomeIcon, Building2, Calendar, Sparkles, Database, Download } from "lucide-react"
+import { exportWorkoutToMarkdown } from "@/lib/data-export"
 import { DataManagement } from "@/components/workout/DataManagement"
 
 // Stretching exercises data
@@ -108,6 +109,7 @@ const facialExercises = [
 // Workout rotation order for suggestions
 const SCOLIOSIS_WORKOUT_ORDER = ['upper_a', 'lower_a', 'upper_b', 'lower_b']
 const STANDARD_WORKOUT_ORDER = ['std_upper_a', 'std_lower_a', 'std_upper_b', 'std_lower_b']
+const V2_WORKOUT_ORDER = ['v2_upper_a', 'v2_lower_a', 'v2_upper_b', 'v2_lower_b']
 
 // Get next suggested workout based on the last completed workout
 function getNextSuggestedWorkout(logs: { workoutId: string, date: number }[], workoutOrder: string[]): string | null {
@@ -132,7 +134,7 @@ function getNextSuggestedWorkout(logs: { workoutId: string, date: number }[], wo
 export default function Home() {
   const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase, logs } = useWorkoutStore()
   const [mounted, setMounted] = useState(false)
-  const [mode, setMode] = useState<'menu' | 'workout' | 'workout-standard' | 'stretching' | 'stretching-location' | 'dados'>('menu')
+  const [mode, setMode] = useState<'menu' | 'workout' | 'workout-standard' | 'workout-v2' | 'stretching' | 'stretching-location' | 'dados'>('menu')
   const [stretchingLocation, setStretchingLocation] = useState<'casa' | 'academia' | null>(null)
 
   useEffect(() => {
@@ -148,17 +150,25 @@ export default function Home() {
     return getNextSuggestedWorkout(logs, STANDARD_WORKOUT_ORDER)
   }, [logs])
 
+  const suggestedV2Workout = useMemo(() => {
+    return getNextSuggestedWorkout(logs, V2_WORKOUT_ORDER)
+  }, [logs])
+
   if (!mounted || !hasHydrated) return <div className="p-8">Loading...</div>
 
   // Filter plans based on mode
   const visiblePlans = workoutPlans.filter(plan => {
     if (mode === 'workout') {
-      // Scoliosis workouts (original): upper_a, lower_a, upper_b, lower_b (not std_*)
+      // Scoliosis workouts (original): upper_a, lower_a, upper_b, lower_b (not std_* or v2_*)
       return ['upper_a', 'lower_a', 'upper_b', 'lower_b'].includes(plan.id)
     }
     if (mode === 'workout-standard') {
       // Standard hypertrophy workouts: std_upper_a, std_lower_a, etc.
       return plan.id.startsWith('std_')
+    }
+    if (mode === 'workout-v2') {
+      // Escoliose v2 workouts: v2_upper_a, v2_lower_a, etc.
+      return plan.id.startsWith('v2_')
     }
     if (mode === 'stretching') return plan.id === 'stretching'
     return false
@@ -169,7 +179,9 @@ export default function Home() {
     ? suggestedScoliosisWorkout
     : mode === 'workout-standard'
       ? suggestedStandardWorkout
-      : null
+      : mode === 'workout-v2'
+        ? suggestedV2Workout
+        : null
 
   // MENU VIEW
   if (mode === 'menu') {
@@ -214,6 +226,22 @@ export default function Home() {
                 <div className="text-left">
                   <CardTitle>Treino Hipertrofia (Escoliose)</CardTitle>
                   <CardDescription>Rotina A/B Ortopédica</CardDescription>
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* Scoliosis v2 */}
+            <Card
+              className="hover:border-emerald-500 cursor-pointer transition-all hover:shadow-lg group"
+              onClick={() => setMode('workout-v2' as typeof mode)}
+            >
+              <CardHeader className="flex flex-row items-center gap-4 py-8">
+                <div className="h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+                  <Dumbbell className="h-6 w-6" />
+                </div>
+                <div className="text-left">
+                  <CardTitle>Treino Hipertrofia (Escoliose v2)</CardTitle>
+                  <CardDescription>Rotina A/B Ortopédica Atualizada</CardDescription>
                 </div>
               </CardHeader>
             </Card>
@@ -519,6 +547,7 @@ export default function Home() {
   const getListTitle = () => {
     if (mode === 'workout') return 'Treinos (Escoliose)'
     if (mode === 'workout-standard') return 'Treinos'
+    if (mode === 'workout-v2') return 'Treinos (Escoliose v2)'
     return 'Mobilidade'
   }
 
@@ -552,6 +581,18 @@ export default function Home() {
                       Sugerido
                     </span>
                   )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="ml-auto"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      exportWorkoutToMarkdown(plan, exerciseDatabase, logs);
+                    }}
+                    title="Exportar para Markdown"
+                  >
+                    <Download className="h-4 w-4" />
+                  </Button>
                 </div>
                 <Card className={`transition-all hover:shadow-md ${isSuggested
                   ? 'ring-2 ring-primary ring-offset-2 border-primary/50 shadow-lg'
@@ -577,7 +618,7 @@ export default function Home() {
                     </ul>
                     <Button asChild className={`w-full ${isSuggested ? 'bg-primary hover:bg-primary/90' : ''}`} size="lg">
                       <Link href={`/workout/${plan.id}`}>
-                        {isSuggested ? '✨ ' : ''}Iniciar {(mode === 'workout' || mode === 'workout-standard') ? 'Treino' : 'Rotina'}
+                        {isSuggested ? '✨ ' : ''}Iniciar {(mode === 'workout' || mode === 'workout-standard' || mode === 'workout-v2') ? 'Treino' : 'Rotina'}
                       </Link>
                     </Button>
                   </CardContent>

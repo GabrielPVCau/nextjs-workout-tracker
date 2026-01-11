@@ -106,3 +106,89 @@ export async function importWorkoutData(file: File): Promise<Log[]> {
         reader.readAsText(file);
     });
 }
+
+/**
+ * Export a workout plan to Markdown format
+ * Includes exercise names, justifications, instructions, and last logged weight/reps
+ */
+export function exportWorkoutToMarkdown(
+    workout: { id: string; name: string; description: string; exercises: { slotId: string; title: string; primaryExerciseId: string; targetSets: number; targetReps: string; targetRir?: string; notes?: string }[] },
+    exerciseDatabase: Record<string, { id: string; name: string; justification?: string; instructions: string; safety_notes: string; options?: { id: string; name: string }[] }>,
+    logs: Log[]
+): void {
+    let markdown = `# ${workout.name}\n\n`;
+    
+    if (workout.description) {
+        markdown += `**${workout.description}**\n\n`;
+    }
+
+    workout.exercises.forEach((slot, index) => {
+        const exercise = exerciseDatabase[slot.primaryExerciseId];
+        if (!exercise) return;
+
+        markdown += `**${slot.title}**\n\n`;
+        markdown += `* **[${exercise.name}]**\n`;
+        
+        if (exercise.justification) {
+            markdown += `* **Justificativa:** ${exercise.justification}\n`;
+        }
+        
+        markdown += `* **Como fazer:** ${exercise.instructions}\n`;
+        
+        if (exercise.safety_notes) {
+            markdown += `* **Como NÃO fazer:** ${exercise.safety_notes}\n`;
+        }
+        
+        if (exercise.options && exercise.options.length > 0) {
+            markdown += `* *Opções:* ${exercise.options.map(o => o.name).join(', ')}\n`;
+        }
+        markdown += `\n`;
+
+        // Get last logged data for this exercise
+        const exerciseLogs = logs
+            .filter(l => l.exerciseId === slot.primaryExerciseId && l.workoutId === workout.id)
+            .sort((a, b) => b.date - a.date);
+
+        // Group by the most recent session (same date)
+        const lastSessionLogs: { setNumber: number; weight: number; reps: number; rir: number }[] = [];
+        if (exerciseLogs.length > 0) {
+            const lastDate = new Date(exerciseLogs[0].date).toDateString();
+            exerciseLogs
+                .filter(l => new Date(l.date).toDateString() === lastDate)
+                .sort((a, b) => a.setNumber - b.setNumber)
+                .forEach(l => {
+                    lastSessionLogs.push({
+                        setNumber: l.setNumber,
+                        weight: l.weight,
+                        reps: l.reps,
+                        rir: l.rir
+                    });
+                });
+        }
+
+        // Generate the set table
+        markdown += `| **Set** | **Reps** | **Weight** | **RIR** |\n`;
+        markdown += `| --- | --- | --- | --- |\n`;
+        
+        for (let i = 1; i <= slot.targetSets; i++) {
+            const loggedSet = lastSessionLogs.find(s => s.setNumber === i);
+            const reps = loggedSet ? loggedSet.reps : '';
+            const weight = loggedSet ? loggedSet.weight : '';
+            const rir = slot.targetRir || '';
+            markdown += `| ${i} | ${reps} | ${weight} | ${rir} |\n`;
+        }
+        
+        markdown += `\n---\n\n`;
+    });
+
+    // Create and download the file
+    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${workout.name.replace(/[^a-zA-Z0-9]/g, '_')}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
