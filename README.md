@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="right">
+  <a href="README.md"><strong>🇺🇸 English</strong></a> · <a href="README.pt-BR.md">🇧🇷 Português</a>
+</p>
 
-## Getting Started
+# Next.js Workout Tracker
 
-First, run the development server:
+**Local-first workout tracking, structured training programs, calendar history, and JSON/Markdown export built with Next.js 16, React 19, TypeScript, Tailwind CSS, and Zustand.**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16.1-000000?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-19.2-61DAFB?style=flat&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Zustand-5.0-443E38?style=flat" alt="Zustand" />
+</p>
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["App Router Pages<br/>app/page.tsx · app/calendar · app/workout/[id]"] --> Components["Workout Components<br/>ExerciseCard · WorkoutDayReport · DataManagement"]
+    Components --> Store["Zustand Store<br/>store/useWorkoutStore.ts"]
+    Store --> Seed["Initial Programs<br/>constants/initial-data.ts"]
+    Components --> Export["Import / Export<br/>lib/data-export.ts (JSON & Markdown)"]
+    Store --> Local["Browser LocalStorage<br/>Local-first persistence"]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Structured Training Routines:** Preloaded workout programs and per-exercise tracking (`app/workout/[id]/page.tsx`, `components/workout/ExerciseCard.tsx`).
+- **Calendar & Day Reports:** Visual workout calendar and daily summary reports (`app/calendar/page.tsx`, `components/workout/WorkoutDayReport.tsx`).
+- **Local-First State:** Persistent client-side state powered by **Zustand** (`store/useWorkoutStore.ts`) with zero backend dependencies.
+- **Data Portability:** Full import/export support for **JSON** backups and **Markdown** workout reports (`components/workout/DataManagement.tsx`, `lib/data-export.ts`).
+- **Accessible UI:** Built with **Radix UI** primitives (`Dialog`, `DropdownMenu`, `ScrollArea`), **Tailwind CSS**, and **Lucide** icons.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+nextjs-workout-tracker/
+├── app/
+│   ├── page.tsx                 # Main dashboard & program overview
+│   ├── calendar/page.tsx        # Workout calendar & history view
+│   └── workout/[id]/page.tsx    # Active workout session view
+├── components/
+│   └── workout/                 # ExerciseCard, DataManagement, WorkoutDayReport
+├── constants/
+│   └── initial-data.ts          # Default workout programs & exercises
+├── lib/
+│   └── data-export.ts           # JSON & Markdown import/export utilities
+├── store/
+│   └── useWorkoutStore.ts       # Zustand state management
+├── types/                       # TypeScript domain types
+└── package.json
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Quickstart
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+git clone https://github.com/GabrielPVCau/nextjs-workout-tracker.git
+cd nextjs-workout-tracker
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Useful Scripts
+
+- `npm run dev` — Start development server
+- `npm run build` — Create production build
+- `npm run start` — Start production server
+- `npm run lint` — Run ESLint
