@@ -24,6 +24,25 @@ interface SetData {
     saved: boolean
 }
 
+function buildSetLogEntry(
+    workoutId: string,
+    exerciseId: string,
+    setNumber: number,
+    weight: number,
+    reps: number
+) {
+    return {
+        id: crypto.randomUUID(),
+        date: Date.now(),
+        workoutId,
+        exerciseId,
+        setNumber,
+        weight,
+        reps,
+        rir: 0,
+    }
+}
+
 export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
     const { exerciseDatabase, logs, logSet, deleteLog } = useWorkoutStore()
     const [isSwapOpen, setSwapOpen] = useState(false)
@@ -69,16 +88,15 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
         const setData = sets[setIndex]
         if (!setData.kgAtual || !setData.repsAtual) return
 
-        logSet({
-            id: crypto.randomUUID(),
-            date: Date.now(),
-            workoutId,
-            exerciseId: exercise.id,
-            setNumber: setIndex + 1,
-            weight: Number(setData.kgAtual),
-            reps: Number(setData.repsAtual),
-            rir: 0,
-        })
+        logSet(
+            buildSetLogEntry(
+                workoutId,
+                exercise.id,
+                setIndex + 1,
+                Number(setData.kgAtual),
+                Number(setData.repsAtual)
+            )
+        )
 
         // Mark as saved
         setSets(prev => prev.map((set, i) =>
@@ -133,7 +151,7 @@ export function ExerciseCard({ workoutId, slot }: ExerciseCardProps) {
                         {/* Justification */}
                         {exercise.justification && (
                             <p className="text-slate-600 dark:text-slate-400 text-xs bg-slate-50 dark:bg-slate-900 p-2 rounded border-l-2 border-primary/50">
-                                "{exercise.justification}"
+                                &ldquo;{exercise.justification}&rdquo;
                             </p>
                         )}
 

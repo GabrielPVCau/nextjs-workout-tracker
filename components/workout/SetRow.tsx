@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useRef } from "react"
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -29,25 +29,18 @@ export function SetRow({
     onUncomplete,
     onValuesChange,
 }: SetRowProps) {
-    const [localWeight, setLocalWeight] = useState(weight?.toString() ?? "")
-    const [localReps, setLocalReps] = useState(reps?.toString() ?? "")
+    const [draftWeight, setDraftWeight] = useState<string | null>(null)
+    const [draftReps, setDraftReps] = useState<string | null>(null)
     const weightInputRef = useRef<HTMLInputElement>(null)
 
-    // Sync from props when they change externally
-    useEffect(() => {
-        if (weight !== undefined) setLocalWeight(weight.toString())
-        if (reps !== undefined) setLocalReps(reps.toString())
-    }, [weight, reps])
-
-    // Auto-fill with previous values if empty and there's history
-    useEffect(() => {
-        if (!completed && localWeight === "" && previousWeight !== undefined) {
-            setLocalWeight(previousWeight.toString())
-        }
-        if (!completed && localReps === "" && previousReps !== undefined) {
-            setLocalReps(previousReps.toString())
-        }
-    }, [previousWeight, previousReps, completed])
+    const localWeight =
+        draftWeight ??
+        weight?.toString() ??
+        (!completed && previousWeight !== undefined ? previousWeight.toString() : "")
+    const localReps =
+        draftReps ??
+        reps?.toString() ??
+        (!completed && previousReps !== undefined ? previousReps.toString() : "")
 
     const handleComplete = () => {
         if (completed) {
@@ -64,12 +57,12 @@ export function SetRow({
     }
 
     const handleWeightChange = (value: string) => {
-        setLocalWeight(value)
+        setDraftWeight(value)
         onValuesChange(parseFloat(value) || undefined, reps)
     }
 
     const handleRepsChange = (value: string) => {
-        setLocalReps(value)
+        setDraftReps(value)
         onValuesChange(weight, parseInt(value) || undefined)
     }
 

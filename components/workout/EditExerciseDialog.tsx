@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useWorkoutStore } from "@/store/useWorkoutStore"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Exercise } from "@/types"
 
 interface EditExerciseDialogProps {
@@ -25,29 +25,65 @@ function AreaField({ label, value, onChange }: { label: string, value: string, o
     )
 }
 
+interface EditExerciseFormProps {
+    exercise: Exercise
+    onSave: (data: Partial<Exercise>) => void
+    onCancel: () => void
+}
+
+function EditExerciseForm({ exercise, onSave, onCancel }: EditExerciseFormProps) {
+    const [formData, setFormData] = useState<Partial<Exercise>>(() => ({
+        name: exercise.name,
+        justification: exercise.justification || "",
+        instructions: exercise.instructions,
+        safety_notes: exercise.safety_notes
+    }))
+
+    return (
+        <>
+            <div className="grid gap-4 py-4">
+                <div className="space-y-1">
+                    <label className="text-xs font-semibold uppercase text-muted-foreground">Nome</label>
+                    <Input value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+                </div>
+
+                <AreaField
+                    label="Justificativa (Por que?)"
+                    value={formData.justification || ""}
+                    onChange={v => setFormData({ ...formData, justification: v })}
+                />
+
+                <AreaField
+                    label="Instruções (Como fazer?)"
+                    value={formData.instructions || ""}
+                    onChange={v => setFormData({ ...formData, instructions: v })}
+                />
+
+                <AreaField
+                    label="Alertas de Segurança (Como NÃO fazer)"
+                    value={formData.safety_notes || ""}
+                    onChange={v => setFormData({ ...formData, safety_notes: v })}
+                />
+            </div>
+
+            <DialogFooter>
+                <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+                <Button onClick={() => onSave(formData)}>Salvar Alterações</Button>
+            </DialogFooter>
+        </>
+    )
+}
+
 export function EditExerciseDialog({ open, onOpenChange, exerciseId }: EditExerciseDialogProps) {
     const { exerciseDatabase, updateExercise } = useWorkoutStore()
     const exercise = exerciseDatabase[exerciseId]
 
-    const [formData, setFormData] = useState<Partial<Exercise>>({})
+    if (!exercise) return null
 
-    useEffect(() => {
-        if (exercise) {
-            setFormData({
-                name: exercise.name,
-                justification: exercise.justification || "",
-                instructions: exercise.instructions,
-                safety_notes: exercise.safety_notes
-            })
-        }
-    }, [exercise, open])
-
-    const handleSave = () => {
+    const handleSave = (formData: Partial<Exercise>) => {
         updateExercise(exerciseId, formData)
         onOpenChange(false)
     }
-
-    if (!exercise) return null
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -59,35 +95,14 @@ export function EditExerciseDialog({ open, onOpenChange, exerciseId }: EditExerc
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="grid gap-4 py-4">
-                    <div className="space-y-1">
-                        <label className="text-xs font-semibold uppercase text-muted-foreground">Nome</label>
-                        <Input value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
-                    </div>
-
-                    <AreaField
-                        label="Justificativa (Por que?)"
-                        value={formData.justification || ""}
-                        onChange={v => setFormData({ ...formData, justification: v })}
+                {open && (
+                    <EditExerciseForm
+                        key={exerciseId}
+                        exercise={exercise}
+                        onSave={handleSave}
+                        onCancel={() => onOpenChange(false)}
                     />
-
-                    <AreaField
-                        label="Instruções (Como fazer?)"
-                        value={formData.instructions || ""}
-                        onChange={v => setFormData({ ...formData, instructions: v })}
-                    />
-
-                    <AreaField
-                        label="Alertas de Segurança (Como NÃO fazer)"
-                        value={formData.safety_notes || ""}
-                        onChange={v => setFormData({ ...formData, safety_notes: v })}
-                    />
-                </div>
-
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-                    <Button onClick={handleSave}>Salvar Alterações</Button>
-                </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
     )

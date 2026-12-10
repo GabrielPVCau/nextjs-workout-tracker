@@ -19,7 +19,8 @@ import { useWorkoutStore } from "@/store/useWorkoutStore"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { useEffect, useState, useMemo } from "react"
+import { useState, useMemo } from "react"
+import { useMounted } from "@/lib/useMounted"
 import { Dumbbell, Home as HomeIcon, Building2, Calendar, Sparkles, Database } from "lucide-react"
 import { DataManagement } from "@/components/workout/DataManagement"
 
@@ -131,13 +132,9 @@ function getNextSuggestedWorkout(logs: { workoutId: string, date: number }[], wo
 
 export default function Home() {
   const { workoutPlans, hasHydrated, resetToDefaults, exerciseDatabase, logs } = useWorkoutStore()
-  const [mounted, setMounted] = useState(false)
+  const mounted = useMounted()
   const [mode, setMode] = useState<'menu' | 'workout' | 'workout-standard' | 'stretching' | 'stretching-location' | 'dados'>('menu')
   const [stretchingLocation, setStretchingLocation] = useState<'casa' | 'academia' | null>(null)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   // Calculate suggested workouts
   const suggestedScoliosisWorkout = useMemo(() => {

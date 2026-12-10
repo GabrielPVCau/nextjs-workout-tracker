@@ -5,19 +5,16 @@ import { ExerciseCard } from "@/components/workout/ExerciseCard"
 import { Button } from "@/components/ui/button"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { useMounted } from "@/lib/useMounted"
 import Link from "next/link"
 
 export default function WorkoutPage() {
     const params = useParams()
     const router = useRouter()
     const { workoutPlans, hasHydrated } = useWorkoutStore()
-    const [mounted, setMounted] = useState(false)
+    const mounted = useMounted()
     const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0)
-
-    useEffect(() => {
-        setMounted(true)
-    }, [])
 
     if (!mounted || !hasHydrated) return <div className="p-8">Loading session...</div>
 

@@ -15,21 +15,36 @@ interface RestTimerProps {
 }
 
 export function RestTimer({ isOpen, onClose, initialSeconds, onTimerComplete }: RestTimerProps) {
-    const { restTimerConfig, updateRestTimerConfig, setRestTimer, clearRestTimer } = useWorkoutStore()
+    return (
+        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent className="sm:max-w-sm p-0 overflow-hidden">
+                <VisuallyHidden.Root>
+                    <DialogTitle>Timer de Descanso</DialogTitle>
+                </VisuallyHidden.Root>
+                {isOpen && (
+                    <RestTimerContent
+                        key={initialSeconds ?? "default"}
+                        onClose={onClose}
+                        initialSeconds={initialSeconds}
+                        onTimerComplete={onTimerComplete}
+                    />
+                )}
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function RestTimerContent({
+    onClose,
+    initialSeconds,
+    onTimerComplete,
+}: Omit<RestTimerProps, "isOpen">) {
+    const { restTimerConfig, updateRestTimerConfig } = useWorkoutStore()
     const defaultTime = initialSeconds ?? restTimerConfig.defaultSeconds
 
     const [timeLeft, setTimeLeft] = useState(defaultTime)
-    const [isRunning, setIsRunning] = useState(true)
+    const [isRunning, setIsRunning] = useState(restTimerConfig.autoStart)
     const [customTime, setCustomTime] = useState(defaultTime)
-
-    // Reset when opened
-    useEffect(() => {
-        if (isOpen) {
-            setTimeLeft(defaultTime)
-            setCustomTime(defaultTime)
-            setIsRunning(restTimerConfig.autoStart)
-        }
-    }, [isOpen, defaultTime, restTimerConfig.autoStart])
 
     // Countdown logic
     useEffect(() => {
@@ -42,17 +57,22 @@ export function RestTimer({ isOpen, onClose, initialSeconds, onTimerComplete }: 
                     if (restTimerConfig.soundEnabled) {
                         // Play a simple beep using Web Audio API
                         try {
-                            const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
-                            const oscillator = audioContext.createOscillator()
-                            const gainNode = audioContext.createGain()
-                            oscillator.connect(gainNode)
-                            gainNode.connect(audioContext.destination)
-                            oscillator.frequency.value = 800
-                            oscillator.type = "sine"
-                            gainNode.gain.value = 0.3
-                            oscillator.start()
-                            setTimeout(() => oscillator.stop(), 200)
-                        } catch (e) {
+                            const AudioContextCtor =
+                                window.AudioContext ||
+                                (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+                            if (AudioContextCtor) {
+                                const audioContext = new AudioContextCtor()
+                                const oscillator = audioContext.createOscillator()
+                                const gainNode = audioContext.createGain()
+                                oscillator.connect(gainNode)
+                                gainNode.connect(audioContext.destination)
+                                oscillator.frequency.value = 800
+                                oscillator.type = "sine"
+                                gainNode.gain.value = 0.3
+                                oscillator.start()
+                                setTimeout(() => oscillator.stop(), 200)
+                            }
+                        } catch {
                             console.log("Audio not available")
                         }
                     }
@@ -91,12 +111,7 @@ export function RestTimer({ isOpen, onClose, initialSeconds, onTimerComplete }: 
     const quickTimes = [60, 90, 120, 180]
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="sm:max-w-sm p-0 overflow-hidden">
-                <VisuallyHidden.Root>
-                    <DialogTitle>Timer de Descanso</DialogTitle>
-                </VisuallyHidden.Root>
-                <div className="flex flex-col items-center p-6 space-y-6">
+        <div className="flex flex-col items-center p-6 space-y-6">
                     {/* Header */}
                     <div className="flex w-full justify-between items-center">
                         <h3 className="text-lg font-semibold">Descanso</h3>
@@ -203,7 +218,5 @@ export function RestTimer({ isOpen, onClose, initialSeconds, onTimerComplete }: 
                         Pular descanso
                     </Button>
                 </div>
-            </DialogContent>
-        </Dialog>
     )
 }
