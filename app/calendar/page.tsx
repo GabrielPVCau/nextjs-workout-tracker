@@ -7,7 +7,8 @@
  * Days with workouts are highlighted and clickable to show details.
  */
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { useMounted } from "@/lib/useMounted"
 import { useWorkoutStore } from "@/store/useWorkoutStore"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -23,14 +24,10 @@ const MONTHS = [
 
 export default function CalendarPage() {
     const { hasHydrated, getWorkoutDates, logs } = useWorkoutStore()
-    const [mounted, setMounted] = useState(false)
+    const mounted = useMounted()
     const [currentDate, setCurrentDate] = useState(new Date())
     const [selectedDate, setSelectedDate] = useState<Date | null>(null)
     const [reportOpen, setReportOpen] = useState(false)
-
-    useEffect(() => {
-        setMounted(true)
-    }, [])
 
     if (!mounted || !hasHydrated) {
         return <div className="p-8">Loading...</div>

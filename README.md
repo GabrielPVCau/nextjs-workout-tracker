@@ -7,6 +7,7 @@
 **Local-first workout tracking, structured training programs, calendar history, and JSON/Markdown export built with Next.js 16, React 19, TypeScript, Tailwind CSS, and Zustand.**
 
 <p>
+  <a href="https://github.com/GabrielPVCau/nextjs-workout-tracker/actions/workflows/ci.yml"><img src="https://github.com/GabrielPVCau/nextjs-workout-tracker/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Next.js-16.1-000000?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js" />
   <img src="https://img.shields.io/badge/React-19.2-61DAFB?style=flat&logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
